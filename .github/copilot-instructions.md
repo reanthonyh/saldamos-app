@@ -82,5 +82,18 @@ These rules from the root README are required for backend implementation and tes
 - Visual tokens and design rules live in `docs/DESIGN.md`. Use only those tokens; do not introduce ad-hoc colors, fonts, or spacing values.
 - Use the Spanish copy exactly as written in the specs. Do not invent microcopy.
 - Every screen must implement the empty, loading, error, and success states described in its spec.
-
 - Screens must work from 360 px wide without horizontal scrolling.
+
+## Responsive y componentes
+- Diseña mobile-first: estilos base para móvil y `min-width` para pantallas grandes.
+- Usa solo estos breakpoints: 40rem, 48rem, 64rem y 80rem. Las variables CSS no funcionan dentro de @media, así que escribe el valor literal.
+- Los componentes se adaptan a su contenedor con container queries (`container-type: inline-size`), no a `window.innerWidth` ni a breakpoints dentro del componente.
+- Para grillas usa `repeat(auto-fit, minmax(min(100%, 16rem), 1fr))` o flexbox con `flex-wrap`. No uses anchos fijos en px para layouts.
+- Tipografía y espaciado fluidos con `clamp()`, leyendo los valores de `src/styles/tokens.css`.
+- Imágenes: `max-width: 100%; height: auto;`.
+- Elementos interactivos de mínimo 44×44 px.
+- Las tablas anchas van dentro de un contenedor con `overflow-x: auto` o se muestran como tarjetas en móvil.
+- Usa un hook tipo `useMediaQuery` solo si el comportamiento en JS depende del tamaño (por ejemplo, un menú que pasa a modal). Para estilos usa CSS.
+- Las variantes se manejan con props (`size`, `variant`), no con estilos duplicados por pantalla.
+- No uses `!important` para resolver responsive.
+- Todo componente nuevo debe revisarse en 320px, 768px y 1280px.
