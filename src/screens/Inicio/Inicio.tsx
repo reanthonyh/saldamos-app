@@ -1,38 +1,20 @@
 import { useCallback, useState } from 'react'
 import HomeScreen from '../../components/groups/HomeScreen/HomeScreen'
 import './Inicio.css'
-import type { Group, RecentGroup } from '../../domain/models'
+import type { RecentGroup } from '../../domain/models'
+import { GroupController } from '../../domain/controllers/group-controller'
+import { SupabaseEdgeFunctionClient } from '../../domain/controllers/supabase-client'
+import { supabaseConfig } from '../../domain/config/supabase'
 
 interface InicioProps {
   navigate: (to: string) => void
 }
 
-const GROUPS_KEY = 'saldamos.groups'
 const RECENT_KEY = 'saldamos.recentGroups'
 const MAX_RECENT = 10
 
-function generateGroupCode(): string {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-  const values = crypto.getRandomValues(new Uint8Array(6))
-  return Array.from(values, (value) => chars[value % chars.length]).join('')
-}
-
-function readGroups(): Group[] {
-  try {
-    const raw = window.localStorage.getItem(GROUPS_KEY)
-    return raw ? (JSON.parse(raw) as Group[]) : []
-  } catch {
-    return []
-  }
-}
-
-function writeGroups(groups: Group[]): void {
-  window.localStorage.setItem(GROUPS_KEY, JSON.stringify(groups))
-}
-
-function findGroup(code: string): Group | undefined {
-  return readGroups().find((group) => group.code === code)
-}
+const groupClient = new SupabaseEdgeFunctionClient(supabaseConfig)
+const groupController = new GroupController(groupClient)
 
 function readRecent(): RecentGroup[] {
   try {
@@ -65,20 +47,21 @@ export default function Inicio({ navigate }: InicioProps) {
   const [joinError, setJoinError] = useState<string | undefined>()
 
   const handleCreateGroup = useCallback(
-    (input: { name: string; participants: string[] }) => {
+    async (input: { name: string; participants: string[] }) => {
+      console.log('[Inicio] handleCreateGroup start', { name: input.name, participants: input.participants })
       setCreateError(undefined)
       if (creating) return
       setCreating(true)
       try {
-        const group: Group = {
-          code: generateGroupCode(),
+        const group = await groupController.createGroup({
           name: input.name.trim(),
           participants: input.participants,
-        }
-        writeGroups([...readGroups(), group])
+        })
+        console.log('[Inicio] handleCreateGroup success', { code: group.code, name: group.name })
         setRecentGroups(addRecent(group.code, group.name))
         navigate(`/g/${group.code}`)
-      } catch {
+      } catch (error) {
+        console.error('[Inicio] handleCreateGroup error', error)
         setCreateError('No pudimos crear el grupo. Inténtalo de nuevo.')
       } finally {
         setCreating(false)
@@ -88,18 +71,19 @@ export default function Inicio({ navigate }: InicioProps) {
   )
 
   const handleJoinGroup = useCallback(
-    (code: string) => {
+    async (code: string) => {
+      console.log('[Inicio] handleJoinGroup start', { code })
       setJoinError(undefined)
       if (joining) return
       setJoining(true)
       try {
-        const group = findGroup(code.trim())
-        if (!group) {
-          setJoinError('No existe un grupo con ese código.')
-          return
-        }
+        const group = await groupController.joinGroup(code.trim())
+        console.log('[Inicio] handleJoinGroup success', { code: group.code, name: group.name })
         setRecentGroups(addRecent(group.code, group.name))
         navigate(`/g/${group.code}`)
+      } catch (error) {
+        console.error('[Inicio] handleJoinGroup error', error)
+        setJoinError('No existe un grupo con ese código.')
       } finally {
         setJoining(false)
       }

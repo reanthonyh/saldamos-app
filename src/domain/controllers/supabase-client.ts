@@ -27,13 +27,19 @@ export class SupabaseEdgeFunctionClient {
 
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${path}`
+    const method = init.method ?? 'GET'
+    console.log(`[Supabase] ${method} ${url}`)
+
     const response = await fetch(url, {
       ...init,
       headers: { ...this.headers, ...init.headers },
     })
 
+    console.log(`[Supabase] ${method} ${path} -> ${response.status} ${response.statusText}`)
+
     if (!response.ok) {
       const body = (await response.text().catch(() => '')) ?? ''
+      console.error(`[Supabase] ${method} ${path} ERROR ${response.status}: ${body}`)
       throw new SupabaseError(
         `Edge Function ${path} failed with status ${response.status}`,
         response.status,
