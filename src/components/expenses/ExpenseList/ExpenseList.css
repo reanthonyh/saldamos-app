@@ -31,7 +31,8 @@
 }
 
 .expense-list__items {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -39,8 +40,9 @@
 }
 
 .expense-list__state {
-  display: grid;
-  justify-items: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-5);
   border: 1px solid var(--border);
@@ -53,7 +55,8 @@
 }
 
 .expense-list__skeleton {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
   border: 1px solid var(--border);

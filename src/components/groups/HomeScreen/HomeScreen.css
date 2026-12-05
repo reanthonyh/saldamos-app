@@ -17,14 +17,15 @@
 }
 
 .home-screen__forms {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-4);
 }
 
 .home-screen__card,
 .home-screen__recent {
   min-width: 0;
+  flex: 1 1 20rem;
   padding: clamp(var(--space-4), 3cqi, var(--space-6));
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -32,13 +33,15 @@
 }
 
 .home-screen__form {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
   margin-block-start: var(--space-4);
 }
 
 .home-screen__field {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-1);
   color: var(--text-h);
   font-weight: 600;
@@ -55,7 +58,8 @@
 }
 
 .home-screen__participants {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
   margin: 0;
@@ -105,7 +109,8 @@
 }
 
 .home-screen__recent-list {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
   margin: var(--space-4) 0 0;
   padding: 0;
