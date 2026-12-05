@@ -1,17 +1,7 @@
 import { useCallback, useState } from 'react'
 import HomeScreen from '../../components/groups/HomeScreen/HomeScreen'
 import './Inicio.css'
-
-interface Group {
-  code: string
-  name: string
-  participants: string[]
-}
-
-type RecentGroup = {
-  code: string
-  name: string
-}
+import type { Group, RecentGroup } from '../../domain/models'
 
 interface InicioProps {
   navigate: (to: string) => void

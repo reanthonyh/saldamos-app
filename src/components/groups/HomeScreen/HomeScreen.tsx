@@ -1,15 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import './HomeScreen.css'
+import type { RecentGroup, CreateGroupInput } from '../../../domain/models'
 
-export interface RecentGroup {
-  code: string
-  name: string
-}
-
-export interface CreateGroupInput {
-  name: string
-  participants: string[]
-}
+export type { RecentGroup, CreateGroupInput } from '../../../domain/models'
 
 interface HomeScreenProps {
   recentGroups: RecentGroup[]
