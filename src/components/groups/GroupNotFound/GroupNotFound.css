@@ -1,0 +1,34 @@
+.group-not-found {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+.group-not-found__card {
+  display: grid;
+  width: min(100%, 36rem);
+  gap: var(--space-5);
+  padding: clamp(var(--space-4), 5vw, var(--space-7));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+
+.group-not-found__card a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.group-not-found__card a:hover {
+  box-shadow: var(--shadow);
+}

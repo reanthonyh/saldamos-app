@@ -1,99 +1,42 @@
 # Saldamos App
 
-## Repository status
-
-The repository currently contains a Vite + React + TypeScript frontend scaffold. The README describes a planned Supabase backend, but no `supabase/`, `odd/`, `AGENTS.md`, or test directories are present yet. Keep implementation changes aligned with the MVP specification below without inventing backend files or features that are outside the README scope.
-
 ## Commands
 
-Run all npm commands from `frontend/`:
+Run package scripts from the repository root:
 
 ```powershell
-cd frontend
-npm install
 npm run dev
 npm run build
 npm run lint
 npm run preview
 ```
 
-- `npm run dev` starts the Vite development server.
-- `npm run build` runs `tsc -b` and then creates the production bundle in `frontend/dist/`.
-- `npm run lint` runs ESLint over the frontend.
-- `npm run preview` serves the production build locally.
-
-There is currently no test script or test runner dependency in `frontend/package.json`. Do not document or assume Vitest commands until tests and a Vitest dependency are actually added. The README's target also mentions Deno tests for Supabase Edge Functions, but those files and tooling are not in the repository yet.
+- `npm run build` runs `tsc -b` and creates the Vite production bundle.
+- `npm run lint` runs Oxlint.
+- There is no test script or test runner configured yet; do not assume a single-test command exists.
 
 ## Architecture
 
-The intended MVP is a single-page React frontend backed by Supabase:
+The current application is a Vite + React + TypeScript frontend. `src/main.tsx` mounts `src/App.tsx`; Vite uses the React compiler in `vite.config.ts`.
 
-- React reads group and expense data directly with `supabase-js`.
-- Expense creation and settlement are intended to use Supabase Edge Functions so money calculations are centralized and testable.
-- `add-expense` validates the expense and converts the split to integer centavos.
-- `settle-group` calculates balances and produces the greedy debt transfers.
-- PostgreSQL stores `groups`, `participants`, `expenses`, and `expense_shares`.
-- Group access is code-based through the URL; there is no user login. RLS policies and the short group code must not be assumed to provide authentication.
+The UI is organized by product domain under `src/components/`: each component belongs in its own folder with its TSX and CSS together, for example `src/components/expenses/ExpenseList/`. Keep shared design tokens in `src/styles/tokens.css` and global resets in `src/index.css`. Keep page composition separate from domain component styles.
 
-Current frontend entry points:
+The MVP is intended to use Supabase: React reads group and expense data, while Edge Functions centralize expense creation and settlement calculations. PostgreSQL is planned to store `groups`, `participants`, `expenses`, and `expense_shares`. Do not add backend features or assume those services exist until their files and dependencies are present.
 
-- `frontend/src/main.tsx` mounts the React application.
-- `frontend/src/App.tsx` currently contains the Vite starter UI.
-- `frontend/src/App.css` contains component/page styles, while `frontend/src/index.css` contains global tokens and base layout styles.
-- `frontend/public/icons.svg` contains SVG symbols used by the starter UI.
-- `frontend/vite.config.ts` enables React with the React compiler and Vite devtools.
+## Product rules
 
-## Money and settlement conventions
-
-These rules from the root README are required for backend implementation and tests:
-
-- Store and process amounts as integer cents; never use floating-point decimals for money.
-- An expense amount must be greater than zero and must divide among at least one participant.
-- The payer need not be included in the split.
-- Split `amount_cents / participant_count`; assign the remainder cent to participants in insertion order, one cent each, deterministically.
-- A participant's balance is `amount_paid - amount_consumed`.
-- The sum of all balances must be exactly zero.
-- Settlement uses the greedy largest-debtor/largest-creditor algorithm. It is accepted for the result to have `n-1` or fewer transfers, not to be the globally minimum number of transfers.
-- Do not silently round or redistribute cents outside this insertion-order rule.
-
-## Product and authorization decisions
-
-- `docs/screens.md` is the source of truth for routes, Spanish copy, validations, and UI states.
-- `docs/bussines-logic.md` records unresolved expense creation and deletion permission scenarios. Do not invent a final role model until that document has a recorded decision.
-- The MVP has no authentication: a group code grants access and whoever has the code is not an authenticated person.
-- The MVP permission model is mixed: anyone with the group code may create and delete expenses, but only the group leader may regenerate the code or delegate leadership.
-- A leader's name or a selected `created_by` value is not authentication. Administrative actions require a separate leader credential or recovery mechanism rather than a participant name.
-- Creation and deletion UI behavior must remain consistent with `docs/bussines-logic.md`: confirm expense deletion, recalculate balances and settlement atomically, and preserve the current code until the leader regenerates it.
-- A code regeneration must invalidate the previous code. Do not allow ordinary participants to see or execute the regeneration action.
-- Screen copy and behavior must include the states defined in `docs/screens.md`; empty, loading, error, and success states are part of the implementation, not optional additions.
-- Maintain the 360 px minimum viewport without horizontal scrolling.
+- `docs/screens.md` is the source of truth for routes, Spanish UI copy, validations, and loading, empty, error, and success states.
+- `docs/bussines-logic.md` defines the current mixed permission model: anyone with the group code may create or delete expenses; only the leader may regenerate the code or delegate leadership.
+- The group code is shared access, not user authentication. A participant name or `created_by` field is not proof of identity. Administrative actions need a real credential or recovery design before they can be secured.
+- Deletion requires confirmation and must recalculate balances and settlement consistently.
+- The business rules mention modifying a participant's own expenses, but `docs/screens.md` currently specifies deletion only. Do not add an edit flow until the screen specification records its UI and behavior.
+- Store and calculate money as integer centavos. Split remainders go one cent at a time in participant insertion order; the payer need not be included in the split.
+- A participant's balance is amount paid minus amount consumed; all balances must sum to zero. Settlement uses the greedy largest-debtor/largest-creditor algorithm and returns at most `n-1` transfers; it need not minimize the transfer count globally.
 
 ## Frontend conventions
 
-- Keep the frontend package commands scoped to `frontend/`; package metadata and lockfiles live there.
-- Use React function components and hooks in the existing TypeScript/TSX structure.
-- The React compiler is enabled through `@vitejs/plugin-react` and `reactCompilerPreset()` in `frontend/vite.config.ts`; avoid code patterns that conflict with React compiler rules.
-- Global CSS variables and the dark/light color scheme live in `frontend/src/index.css`. Component-specific styles live in `frontend/src/App.css` unless the application grows enough to warrant a clearly matched module structure.
-- TypeScript is strict for unused locals and parameters (`noUnusedLocals` and `noUnusedParameters`) and emits no JavaScript from `tsconfig.app.json`; Vite performs bundling.
-
-## Product screens and design
-
-- Screen specifications live in `docs/screens.md`. Read the full section for a screen before implementing it.
-- Visual tokens and design rules live in `docs/DESIGN.md`. Use only those tokens; do not introduce ad-hoc colors, fonts, or spacing values.
-- Use the Spanish copy exactly as written in the specs. Do not invent microcopy.
-- Every screen must implement the empty, loading, error, and success states described in its spec.
-- Screens must work from 360 px wide without horizontal scrolling.
-
-## Responsive y componentes
-- Diseña mobile-first: estilos base para móvil y `min-width` para pantallas grandes.
-- Usa solo estos breakpoints: 40rem, 48rem, 64rem y 80rem. Las variables CSS no funcionan dentro de @media, así que escribe el valor literal.
-- Los componentes se adaptan a su contenedor con container queries (`container-type: inline-size`), no a `window.innerWidth` ni a breakpoints dentro del componente.
-- Para grillas usa `repeat(auto-fit, minmax(min(100%, 16rem), 1fr))` o flexbox con `flex-wrap`. No uses anchos fijos en px para layouts.
-- Tipografía y espaciado fluidos con `clamp()`, leyendo los valores de `src/styles/tokens.css`.
-- Imágenes: `max-width: 100%; height: auto;`.
-- Elementos interactivos de mínimo 44×44 px.
-- Las tablas anchas van dentro de un contenedor con `overflow-x: auto` o se muestran como tarjetas en móvil.
-- Usa un hook tipo `useMediaQuery` solo si el comportamiento en JS depende del tamaño (por ejemplo, un menú que pasa a modal). Para estilos usa CSS.
-- Las variantes se manejan con props (`size`, `variant`), no con estilos duplicados por pantalla.
-- No uses `!important` para resolver responsive.
-- Todo componente nuevo debe revisarse en 320px, 768px y 1280px.
+- Use React function components and hooks with the strict TypeScript configuration; `noUnusedLocals` and `noUnusedParameters` are enabled.
+- Keep each component's styles beside its TSX file. Use only CSS custom properties from `src/styles/tokens.css` in component styles.
+- Design mobile-first, use container queries for component adaptation, and only use `40rem`, `48rem`, `64rem`, and `80rem` media breakpoints.
+- Keep the UI usable at 320 px and review responsive components at 320 px, 768 px, and 1280 px. Avoid fixed pixel layout widths and ensure interactive targets are at least 44 px.
+- Use the Spanish text from `docs/screens.md`; do not add unapproved screen copy.
