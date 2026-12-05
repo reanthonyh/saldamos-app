@@ -33,9 +33,10 @@ create table public.participants (
 create table public.expenses (
   id           uuid        primary key default gen_random_uuid(),
   group_id     uuid        not null references public.groups (id) on delete cascade,
-  -- NO ACTION (default) on purpose: deleting a participant must fail while expenses
-  -- still reference it, but a group delete must still cascade cleanly, and NO ACTION
-  -- is checked at end of statement while RESTRICT is checked immediately.
+  -- NO ACTION (default) keeps expenses from being silently deleted along with a
+  -- participant. It is NOT deferrable here, so it is still checked at the end of
+  -- each nested command; migration 20261205182952 makes it deferrable so a group
+  -- delete can cascade through participants.
   paid_by      uuid        not null references public.participants (id),
   description  text        not null,
   amount_cents integer     not null,
@@ -84,10 +85,14 @@ create index settlements_to_participant_id_idx     on public.settlements   (to_p
 -- ---------------------------------------------------------------------------
 -- Row Level Security
 -- ---------------------------------------------------------------------------
--- New tables in public inherit full grants for anon/authenticated on this
--- project, so writes must be revoked explicitly: a policy alone does not take
--- a grant back. After the revoke only SELECT is reachable by clients, and the
--- SELECT policies below scope it to readable rows.
+-- Verified on the live project: pg_default_acl for tables created by postgres in
+-- public grants anon, authenticated and service_role only TRUNCATE, REFERENCES,
+-- TRIGGER and MAINTAIN. DML must therefore be granted explicitly, and service_role
+-- gets its own grants in 20261205181545.
+--
+-- The revoke below is not redundant: it strips TRUNCATE from the clients, and
+-- TRUNCATE ignores row level security entirely. After the revoke only SELECT is
+-- reachable by clients, and the SELECT policies below scope it to readable rows.
 
 alter table public.groups         enable row level security;
 alter table public.participants   enable row level security;
