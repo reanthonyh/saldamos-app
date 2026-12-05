@@ -1,3 +1,8 @@
+<<<<<<< HEAD
+=======
+Instructions from: /home/anthonyhf/Projects/saldamos/AGENTS.md
+
+>>>>>>> develop
 # Project Description
 
 This codebase is a modern expense-splitting application built with **React** and **Vite**, using **TypeScript**. Package management supports **Bun, pnpm, or npm**.
@@ -5,6 +10,7 @@ This codebase is a modern expense-splitting application built with **React** and
 The architecture adheres to **Clean Architecture**, separating business logic from infrastructure concerns.
 
 **Backend Communication:** The application communicates with backend logic exclusively through **Supabase Edge Functions** (used for financial logic isolation). These functions handle critical tasks like expense validation, share calculation, and balance settlement, ensuring monetary values are always stored as **integer cents**.
+<<<<<<< HEAD
 
 ## Directory structure
 
@@ -63,3 +69,5 @@ src/
 ## App book (src/App.tsx)
 
 `App.tsx` renders a component book with all 8 components live (not just descriptions), each with demo data and state-toggle buttons for `loading`/`error`/`ready`. `AddExpenseDialog` save is wired into `ExpenseList` so added expenses appear in the list.
+=======
+>>>>>>> develop
