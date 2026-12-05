@@ -20,6 +20,13 @@ export interface CreateGroupPayload {
   participants: string[];
 }
 
+export interface UpdateGroupPayload {
+  id: string;
+  code: string;
+  name: string;
+  created_at: string;
+}
+
 export interface GroupDetails {
   group: Group;
   participants: Participant[];
@@ -27,6 +34,8 @@ export interface GroupDetails {
 
 const CREATE_GROUP_FUNCTION = "creat-grupo";
 const CREATE_GROUP_ERROR = "No se pudo crear el grupo.";
+const UPDATE_GROUP_FUNCTION = "update-group";
+const UPDATE_GROUP_ERROR = "No se pudo actualizar el grupo.";
 const GROUP_COLUMNS = "id, code, name, created_at";
 const PARTICIPANT_COLUMNS = "id, group_id, name, created_at";
 
@@ -44,6 +53,22 @@ export async function createGroup(payload: CreateGroupPayload): Promise<GroupDet
   }
 
   return data;
+}
+
+export async function updateGroup(payload: UpdateGroupPayload): Promise<Group> {
+  const { data, error } = await supabase.functions.invoke<{ group: Group }>(UPDATE_GROUP_FUNCTION, {
+    body: payload,
+  });
+
+  if (error) {
+    throw new Error(await readErrorMessage(error, UPDATE_GROUP_ERROR));
+  }
+
+  if (!data?.group) {
+    throw new Error(UPDATE_GROUP_ERROR);
+  }
+
+  return data.group;
 }
 
 export async function getGroupByCode(code: string): Promise<GroupDetails | null> {

@@ -11,6 +11,7 @@ const PARTICIPANTS = [
   { id: "p2", group_id: "g1", name: "Beto", created_at: "2026-12-05T00:00:00.002+00:00" },
 ];
 const FALLBACK = "No se pudo crear el grupo.";
+const UPDATE_FALLBACK = "No se pudo actualizar el grupo.";
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -89,6 +90,27 @@ test("createGroup network failure uses the fallback message (A3)", async () => {
     throw new TypeError("fetch failed");
   };
   await assert.rejects(service.createGroup({ name: "X", participants: ["a", "b"] }), { message: FALLBACK });
+});
+
+test("updateGroup returns the updated group and posts the typed fields", async () => {
+  calls = [];
+  reply = () => json({ group: GROUP });
+  const out = await service.updateGroup(GROUP);
+  assert.deepEqual(out, GROUP);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "http://127.0.0.1:9/functions/v1/update-group");
+  assert.equal(calls[0].method, "POST");
+  assert.equal(calls[0].headers.apikey, "test-key");
+  assert.equal(calls[0].body, JSON.stringify(GROUP));
+});
+
+test("updateGroup surfaces HTTP errors and falls back on network failures", async () => {
+  reply = () => json({ error: "El grupo no existe." }, 404);
+  await assert.rejects(service.updateGroup(GROUP), { message: "El grupo no existe." });
+  reply = () => {
+    throw new TypeError("fetch failed");
+  };
+  await assert.rejects(service.updateGroup(GROUP), { message: UPDATE_FALLBACK });
 });
 
 test("getGroupByCode normalizes the code and reads sorted participants (S9)", async () => {
