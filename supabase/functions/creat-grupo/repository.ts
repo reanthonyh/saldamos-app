@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@^2";
-import { generateGroupCode } from "./domain.ts";
+import { ValidationError, generateGroupCode } from "./domain.ts";
 import type { CreateGroupInput, Group, Participant } from "./domain.ts";
 
 export interface CreateGroupResult {
@@ -72,6 +72,13 @@ export class SupabaseGroupRepository implements GroupRepository {
     const { data, error } = await this.client.from("participants").insert(rows).select();
 
     if (error) {
+      // The unique index on (group_id, lower(btrim(name))) is the last line of
+      // defence when another writer skips validation. It is a user-fixable
+      // problem, not a server failure, so it must surface as a 400.
+      if (error.code === UNIQUE_VIOLATION) {
+        throw new ValidationError("Ya hay un participante con ese nombre.");
+      }
+
       throw new Error(error.message);
     }
 

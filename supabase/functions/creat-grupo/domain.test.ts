@@ -92,3 +92,19 @@ test("validateCreateGroup rejects a payload that is not an object", () => {
     "Ponle un nombre al grupo.",
   );
 });
+
+test("validateCreateGroup rejects repeated names ignoring case and surrounding spaces", () => {
+  assert.equal(
+    messageOf(() => validateCreateGroup({ name: "Casa", participants: ["Ana", " ana ", "Beto"] })),
+    "Quita los participantes repetidos: Ana.",
+  );
+});
+
+test("validateCreateGroup lists every repeated name once", () => {
+  assert.equal(
+    messageOf(() =>
+      validateCreateGroup({ name: "Casa", participants: ["Ana", "ANA", "Beto", "beto"] }),
+    ),
+    "Quita los participantes repetidos: Ana, Beto.",
+  );
+});

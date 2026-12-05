@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ValidationError } from "./domain.ts";
 import { SupabaseGroupRepository } from "./repository.ts";
 
 const GROUP = { id: "g-1", code: "abc234", name: "Casa", created_at: "2026-01-01T00:00:00Z" };
@@ -12,6 +13,13 @@ const input = { name: "Casa", participants: ["Ana", "Beto"] };
 function duplicateCodeError() {
   return {
     message: 'duplicate key value violates unique constraint "groups_code_key"',
+    code: "23505",
+  };
+}
+
+function duplicateParticipantError() {
+  return {
+    message: 'duplicate key value violates unique constraint "participants_group_id_name_key"',
     code: "23505",
   };
 }
@@ -126,4 +134,20 @@ test("reports a failing cleanup without losing the original error", async () => 
     () => new SupabaseGroupRepository(client).create(input),
     /fk violation Limpieza fallida: denied/,
   );
+});
+
+test("maps a duplicate participant violation to a validation error and still deletes the group", async () => {
+  const { client, calls } = fakeClient({
+    group: [{ data: GROUP }],
+    participants: [{ error: duplicateParticipantError() }],
+  });
+
+  const error = await new SupabaseGroupRepository(client).create(input).then(
+    () => null,
+    (caught: unknown) => caught,
+  );
+
+  assert.ok(error instanceof ValidationError);
+  assert.equal(error.message, "Ya hay un participante con ese nombre.");
+  assert.deepEqual(calls, ["insert:groups", "insert:participants", "delete:groups:id=g-1"]);
 });

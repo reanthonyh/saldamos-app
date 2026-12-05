@@ -53,7 +53,36 @@ export function validateCreateGroup(payload: unknown): CreateGroupInput {
     throw new ValidationError("Agrega al menos dos participantes.");
   }
 
+  const repeated = findRepeatedParticipants(participants);
+  if (repeated.length > 0) {
+    throw new ValidationError(`Quita los participantes repetidos: ${repeated.join(", ")}.`);
+  }
+
   return { name, participants };
+}
+
+// Duplicates are compared after trimming and ignoring case, so "Ana", " ana "
+// and "ANA" count as the same person. Rejecting is deliberate: silently merging
+// two entries would change who takes part in the split.
+function findRepeatedParticipants(participants: string[]): string[] {
+  const firstByName = new Map<string, string>();
+  const repeated: string[] = [];
+
+  for (const participant of participants) {
+    const key = participant.toLowerCase();
+    const first = firstByName.get(key);
+
+    if (first === undefined) {
+      firstByName.set(key, participant);
+      continue;
+    }
+
+    if (!repeated.includes(first)) {
+      repeated.push(first);
+    }
+  }
+
+  return repeated;
 }
 
 function readParticipantName(entry: unknown): string | null {
