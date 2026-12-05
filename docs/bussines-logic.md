@@ -42,6 +42,7 @@ por privilegios individuales:
 
 - Toda eliminación requiere confirmación.
 - El gasto muestra descripción, pagador, monto, participantes y fecha.
+- Cada integrante puede modificar sus propios gastos.
 - El registro también puede mostrar quién seleccionó su eliminación.
 - Eliminar recalcula saldos y liquidación inmediatamente.
 - Una eliminación no puede dejar gastos, repartos o saldos inconsistentes.
