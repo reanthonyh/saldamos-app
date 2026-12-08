@@ -1,7 +1,7 @@
 import type { SettlementTransfer } from '../models'
 import type { SupabaseEdgeFunctionClient } from './supabase-client'
 
-const SETTLEMENTS_PATH = '/functions/v1/settlements'
+const SETTLEMENTS_PATH = '/settlements'
 
 export class SettlementController {
   private readonly client: SupabaseEdgeFunctionClient

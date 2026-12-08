@@ -1,7 +1,7 @@
 import type { ParticipantBalance } from '../models'
 import type { SupabaseEdgeFunctionClient } from './supabase-client'
 
-const BALANCES_PATH = '/functions/v1/balances'
+const BALANCES_PATH = '/balances'
 
 export class BalanceController {
   private readonly client: SupabaseEdgeFunctionClient

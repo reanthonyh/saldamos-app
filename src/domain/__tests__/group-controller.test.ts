@@ -36,37 +36,37 @@ describe('GroupController', () => {
     vi.restoreAllMocks()
   })
 
-  it('createGroup POSTs to /functions/v1/groups and returns the created group', async () => {
+  it('createGroup POSTs to /groups and returns the created group', async () => {
     const input: CreateGroupInput = { name: 'Amigos', participants: ['u1', 'u2'] }
     postMock.mockResolvedValue({ group })
 
     const result = await controller.createGroup(input)
 
     expect(postMock).toHaveBeenCalledTimes(1)
-    expect(postMock).toHaveBeenCalledWith('/functions/v1/groups', {
+    expect(postMock).toHaveBeenCalledWith('/groups', {
       name: 'Amigos',
       participants: ['u1', 'u2'],
     })
     expect(result).toEqual(group)
   })
 
-  it('listRecentGroups calls GET /functions/v1/groups/recent', async () => {
+  it('listRecentGroups calls GET /groups/recent', async () => {
     getMock.mockResolvedValue([recent])
 
     const result = await controller.listRecentGroups()
 
     expect(getMock).toHaveBeenCalledTimes(1)
-    expect(getMock).toHaveBeenCalledWith('/functions/v1/groups/recent')
+    expect(getMock).toHaveBeenCalledWith('/groups/recent')
     expect(result).toEqual([recent])
   })
 
-  it('joinGroup POSTs to /functions/v1/groups/{code}/join with empty body', async () => {
+  it('joinGroup POSTs to /groups/{code}/join with empty body', async () => {
     postMock.mockResolvedValue({ group })
 
     const result = await controller.joinGroup('ABC123')
 
     expect(postMock).toHaveBeenCalledTimes(1)
-    expect(postMock).toHaveBeenCalledWith('/functions/v1/groups/ABC123/join', {})
+    expect(postMock).toHaveBeenCalledWith('/groups/ABC123/join', {})
     expect(result).toEqual(group)
   })
 })

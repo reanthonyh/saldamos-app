@@ -46,7 +46,7 @@ describe('ExpenseController', () => {
     const result = await controller.listExpenses('GRP 1')
 
     expect(getMock).toHaveBeenCalledTimes(1)
-    expect(getMock).toHaveBeenCalledWith('/functions/v1/expenses?groupCode=GRP%201')
+    expect(getMock).toHaveBeenCalledWith('/expenses?groupCode=GRP%201')
     expect(result).toEqual([expense])
   })
 
@@ -62,7 +62,7 @@ describe('ExpenseController', () => {
     const result = await controller.addExpense(input)
 
     expect(postMock).toHaveBeenCalledTimes(1)
-    expect(postMock).toHaveBeenCalledWith('/functions/v1/expenses', {
+    expect(postMock).toHaveBeenCalledWith('/expenses', {
       description: 'Cena',
       amountCents: 5000,
       payerId: 'u1',
@@ -76,6 +76,6 @@ describe('ExpenseController', () => {
 
     await controller.deleteExpense('e-1')
 
-    expect(deleteMock).toHaveBeenCalledWith('/functions/v1/expenses/e-1')
+    expect(deleteMock).toHaveBeenCalledWith('/expenses/e-1')
   })
 })

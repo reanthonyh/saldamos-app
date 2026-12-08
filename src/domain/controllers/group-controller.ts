@@ -1,7 +1,7 @@
 import type { CreateGroupInput, Group, RecentGroup } from '../models'
 import type { SupabaseEdgeFunctionClient } from './supabase-client'
 
-const GROUPS_PATH = '/functions/v1/groups'
+const GROUPS_PATH = '/groups'
 
 export interface CreateGroupRequest {
   name: string

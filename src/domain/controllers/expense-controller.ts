@@ -1,7 +1,7 @@
 import type { AddExpenseInput, ExpenseItemData } from '../models'
 import type { SupabaseEdgeFunctionClient } from './supabase-client'
 
-const EXPENSES_PATH = '/functions/v1/expenses'
+const EXPENSES_PATH = '/expenses'
 
 export interface ListExpensesQuery {
   groupCode: string
