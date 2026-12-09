@@ -47,15 +47,24 @@ export class SupabaseEdgeFunctionClient {
       )
     }
 
-    if (response.status === 204 || response.headers.get('content-length') === '0') {
+    if (response.status === 204) {
+      return undefined as T
+    }
+
+    // A 2xx response can legitimately carry no payload (e.g. a 201 Created with an
+    // empty body and no content-length header). response.json() throws on empty
+    // input, so read the raw text once and short-circuit when there is nothing to
+    // parse instead of crashing after a successful request.
+    const body = await response.text()
+    if (!body) {
       return undefined as T
     }
 
     const contentType = response.headers.get('content-type') ?? ''
     if (contentType.includes('application/json')) {
-      return (await response.json()) as T
+      return JSON.parse(body) as T
     }
-    return (await response.text()) as T
+    return body as T
   }
 
   async get<T>(path: string): Promise<T> {

@@ -57,12 +57,34 @@ export default function Inicio({ navigate }: InicioProps) {
           name: input.name.trim(),
           participants: input.participants,
         })
+
+        // The Edge Function may confirm the creation (2xx) with an empty body, so
+        // the group code is unknown. Recover it from the server-side recents list
+        // instead of reporting a false failure for a group that was created.
+        if (!group) {
+          console.log('[Inicio] handleCreateGroup success without body; recovering from recents')
+          try {
+            const recents = await groupController.listRecentGroups()
+            writeRecent(recents)
+            setRecentGroups(recents)
+            const created = recents.find((recent) => recent.name === input.name.trim())
+            if (created) {
+              console.log('[Inicio] handleCreateGroup recovered', { code: created.code })
+              navigate(`/g/${created.code}`)
+              return
+            }
+          } catch (recoverError) {
+            console.error('[Inicio] handleCreateGroup recovery failed', recoverError)
+          }
+          return
+        }
+
         console.log('[Inicio] handleCreateGroup success', { code: group.code, name: group.name })
         setRecentGroups(addRecent(group.code, group.name))
         navigate(`/g/${group.code}`)
       } catch (error) {
         console.error('[Inicio] handleCreateGroup error', error)
-        setCreateError('No pudimos crear el grupo. Inténtalo de nuevo.')
+        setCreateError(error instanceof Error ? error.message : 'No pudimos crear el grupo. Inténtalo de nuevo.')
       } finally {
         setCreating(false)
       }
@@ -78,12 +100,14 @@ export default function Inicio({ navigate }: InicioProps) {
       setJoining(true)
       try {
         const group = await groupController.joinGroup(code.trim())
-        console.log('[Inicio] handleJoinGroup success', { code: group.code, name: group.name })
-        setRecentGroups(addRecent(group.code, group.name))
-        navigate(`/g/${group.code}`)
+        // An empty 2xx body still means the join succeeded; the typed code is
+        // enough to navigate (the controller fills the code in as the name).
+        console.log('[Inicio] handleJoinGroup success', group ? { code: group.code, name: group.name } : { code: code.trim(), emptyBody: true })
+        setRecentGroups(addRecent(group?.code ?? code.trim(), group?.name ?? code.trim()))
+        navigate(`/g/${group?.code ?? code.trim()}`)
       } catch (error) {
         console.error('[Inicio] handleJoinGroup error', error)
-        setJoinError('No existe un grupo con ese código.')
+        setJoinError(error instanceof Error ? error.message : 'No existe un grupo con ese código.')
       } finally {
         setJoining(false)
       }

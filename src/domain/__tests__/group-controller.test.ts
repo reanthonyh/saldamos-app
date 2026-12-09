@@ -69,4 +69,42 @@ describe('GroupController', () => {
     expect(postMock).toHaveBeenCalledWith('/groups/ABC123/join', {})
     expect(result).toEqual(group)
   })
+
+  it('createGroup throws when the Edge Function returns a business error with a 2xx status', async () => {
+    postMock.mockResolvedValue({ error: 'El grupo ya existe' })
+
+    await expect(controller.createGroup({ name: 'Amigos', participants: ['u1', 'u2'] })).rejects.toThrow(
+      'El grupo ya existe',
+    )
+  })
+
+  it('createGroup returns null when the Edge Function answers a 2xx with an empty body', async () => {
+    postMock.mockResolvedValue(undefined)
+
+    const result = await controller.createGroup({ name: 'Amigos', participants: ['u1', 'u2'] })
+
+    expect(result).toBeNull()
+  })
+
+  it('joinGroup returns a minimal group when the Edge Function answers a 2xx with an empty body', async () => {
+    postMock.mockResolvedValue(undefined)
+
+    const result = await controller.joinGroup('ABC123')
+
+    expect(result).toEqual({ code: 'ABC123', name: 'ABC123', participants: [] })
+  })
+
+  it('createGroup throws when the response does not contain a group', async () => {
+    postMock.mockResolvedValue({})
+
+    await expect(controller.createGroup({ name: 'Amigos', participants: ['u1', 'u2'] })).rejects.toThrow(
+      'No se pudo crear el grupo: respuesta inválida del servidor.',
+    )
+  })
+
+  it('joinGroup throws when the Edge Function returns a business error with a 2xx status', async () => {
+    postMock.mockResolvedValue({ error: 'No existe un grupo con ese código' })
+
+    await expect(controller.joinGroup('ABC123')).rejects.toThrow('No existe un grupo con ese código')
+  })
 })

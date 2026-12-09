@@ -68,6 +68,17 @@ describe('SupabaseEdgeFunctionClient', () => {
     expect(result).toEqual(created)
   })
 
+  it('returns undefined on a 2xx response with an empty body', async () => {
+    const client = new SupabaseEdgeFunctionClient({ baseUrl: 'https://proj.supabase.co/functions/v1', anonKey: ANON_KEY })
+    // 201 Created with JSON content-type but no payload: response.json() would
+    // throw on the empty body before this fix.
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 201, headers: { 'content-type': 'application/json' } }))
+
+    const result = await client.post<{ group: { code: string } }>('/groups', { name: 'Amigos', participants: ['u1'] })
+
+    expect(result).toBeUndefined()
+  })
+
   it('DELETE returns void on 204', async () => {
     const client = new SupabaseEdgeFunctionClient({ baseUrl: 'https://proj.supabase.co/functions/v1', anonKey: ANON_KEY })
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
