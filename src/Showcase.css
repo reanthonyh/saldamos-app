@@ -1,0 +1,36 @@
+.showcase {
+  width: 100%;
+  padding: clamp(var(--space-4), 4vw, var(--space-6));
+  text-align: start;
+}
+
+.showcase__intro {
+  margin-block-end: var(--space-6);
+  text-align: center;
+}
+
+.showcase__intro p {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.showcase__section {
+  min-width: 0;
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.showcase__title {
+  margin-block-end: var(--space-3);
+}
+
+.showcase__dialog-trigger {
+  min-height: 2.75rem;
+  margin: var(--space-3);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-weight: 700;
+}
