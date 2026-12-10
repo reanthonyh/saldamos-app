@@ -1,4 +1,4 @@
-import type { CreateGroupInput, Group, RecentGroup } from '../models'
+import type { CreateGroupInput, Group, GroupDetails, RecentGroup } from '../models'
 import type { SupabaseEdgeFunctionClient } from './supabase-client'
 
 const GROUPS_PATH = '/groups'
@@ -14,6 +14,10 @@ export interface CreateGroupResponse {
 
 export interface JoinGroupResponse {
   group: Group
+}
+
+export interface GroupDetailsResponse {
+  group: GroupDetails
 }
 
 /**
@@ -78,6 +82,32 @@ export class GroupController {
     const groups = (await this.client.get<RecentGroup[] | undefined>(`${GROUPS_PATH}/recent`)) ?? []
     console.log('[GroupController] listRecentGroups OK', { count: groups.length })
     return groups
+  }
+
+  /**
+   * Reads a group with its participants (ids + names) from `GET /groups/{code}`.
+   * Participant ids are required to split an expense. A missing group surfaces as
+   * `SupabaseError` with status 404 so the screen can render "grupo no encontrado".
+   */
+  async getGroup(code: string): Promise<GroupDetails> {
+    console.log('[GroupController] getGroup', { code })
+    const response = await this.client.get<GroupDetailsResponse | GroupErrorResponse | undefined>(
+      `${GROUPS_PATH}/${encodeURIComponent(code)}`,
+    )
+
+    if (response === undefined || isGroupErrorResponse(response) || !response.group) {
+      const message = isGroupErrorResponse(response)
+        ? response.error
+        : 'No se pudo leer el grupo: respuesta inválida del servidor.'
+      console.error('[GroupController] getGroup failed', { message, response })
+      throw new Error(message)
+    }
+
+    console.log('[GroupController] getGroup OK', {
+      code: response.group.code,
+      participants: response.group.participants.length,
+    })
+    return response.group
   }
 
   async joinGroup(code: string): Promise<Group | null> {

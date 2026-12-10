@@ -26,12 +26,16 @@ HomeScreen (UI)
 |---|---|---|
 | `POST /groups` | 201 | `{ group: { code, name, participants } }` |
 | `GET /groups/recent` | 200 | `RecentGroup[]` |
+| `GET /groups/{code}` | 200 | `{ group: { code, name, participants: [{ id, name }] } }` |
 | `POST /groups/{code}/join` | 200 | `{ group }` |
 | Business error (invalid input, unknown code) | 2xx–4xx | `{ error: string }` |
 
 Rules:
 - **A 2xx for a mutating call should return the created/updated resource in the body.**
   The frontend navigates using that payload (e.g. `group.code`).
+- `GET /groups/{code}` is the only route that exposes participant **ids**;
+  `POST /expenses` needs `payerId` and `splitParticipantIds`, and names alone
+  cannot identify a participant.
 - `{ error }` in the body is a business-level message the controller surfaces to the UI.
 - Monetary values are integer cents, never floats.
 
@@ -49,28 +53,40 @@ Supabase REST does nothing; it only counts on responses sent to the browser.)
 **Fix — deployed to `groups` (v6), reuse everywhere:**
 
 ```ts
-// Sent on every response so the browser accepts cross-origin replies from the app.
-const corsHeaders = {
+// supabase/functions/_shared/cors.ts — single source of truth, deployed with
+// every function (MCP deploy: upload it as "../_shared/cors.ts").
+export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-group-code",
-  "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-group-code",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
 };
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
-  // ...every response, success or error:
-  return new Response(JSON.stringify({ group }), {
-    status: 201,
+export function preflightResponse(): Response {
+  return new Response("ok", { status: 200, headers: corsHeaders });
+}
+
+export function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-});
+}
+
+export function errorResponse(message: string, status: number): Response {
+  return jsonResponse({ error: message }, status);
+}
 ```
 
+Each function then does `import { ... } from "../_shared/cors.ts"`, answers `OPTIONS`
+with `preflightResponse()` and returns every other response through
+`jsonResponse` / `errorResponse` / `upstreamResponse` / `emptyResponse` (204).
+No `new Response(...)` is built by hand anymore, so no response can forget the
+CORS headers.
+
 Checklist:
-- [ ] `OPTIONS` answered first, with the CORS headers.
-- [ ] **Every** `new Response(...)` spreads `...corsHeaders` — success, 4xx, and 500.
+- [ ] `OPTIONS` answered first, with the CORS headers and status `200`.
+- [ ] **Every** response goes through `_shared/cors.ts` — success, 204, 4xx and 500.
 - [ ] `Access-Control-Allow-Headers` lists every custom header the function reads
       (e.g. `x-group-code`).
 - [ ] `Access-Control-Allow-Methods` covers every method routed (incl. `PATCH`).

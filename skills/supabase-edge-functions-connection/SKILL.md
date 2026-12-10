@@ -45,13 +45,20 @@ Swap any localStorage / mock logic for async controller methods:
 | Action | Controller method | Edge Function path |
 |--------|-------------------|--------------------|
 | Create group | `createGroup({ name, participants })` | `POST /functions/v1/groups` |
-| Join group | `joinGroup(code)` | `POST /functions/v1/groups/{code}/join` |
 | List recent | `listRecentGroups()` | `GET /functions/v1/groups/recent` |
+| Group detail | `getGroup(code)` | `GET /functions/v1/groups/{code}` |
+| Join group | `joinGroup(code)` | `POST /functions/v1/groups/{code}/join` |
 | List expenses | `listExpenses(groupCode)` | `GET /functions/v1/expenses?groupCode=` |
-| Add expense | `addExpense(input)` | `POST /functions/v1/expenses` |
-| Delete expense | `deleteExpense(expenseId)` | `DELETE /functions/v1/expenses/{id}` |
+| Add expense | `addExpense(input, groupCode)` | `POST /functions/v1/expenses` |
+| Delete expense | `deleteExpense(expenseId, groupCode)` | `DELETE /functions/v1/expenses/{id}` |
 | Calculate balances | `calculateBalances(groupCode)` | `GET /functions/v1/balances?groupCode=` |
 | Calculate settlements | `calculateSettlements(groupCode)` | `GET /functions/v1/settlements?groupCode=` |
+
+Every one of those calls sends `x-group-code: <groupCode>` (the controllers add it
+through `groupCodeHeaders()` in `supabase-client.ts`), and `amountCents` /
+`share_cents` are always integer cents. `getGroup` is the only source of
+participant ids, which `addExpense` needs for `payerId` and
+`splitParticipantIds`.
 
 Example (create):
 

@@ -12,6 +12,19 @@ export class SupabaseError extends Error {
   }
 }
 
+export interface RequestOptions {
+  headers?: Record<string, string>
+}
+
+/**
+ * Header contract shared by the Edge Functions that touch group data: every
+ * expense write and every read scoped to a group must identify the group in
+ * `x-group-code`. Centralised here so no screen has to remember it.
+ */
+export function groupCodeHeaders(groupCode: string): RequestOptions {
+  return { headers: { 'x-group-code': groupCode } }
+}
+
 export class SupabaseEdgeFunctionClient {
   private readonly baseUrl: string
   private readonly headers: HeadersInit
@@ -67,18 +80,19 @@ export class SupabaseEdgeFunctionClient {
     return body as T
   }
 
-  async get<T>(path: string): Promise<T> {
-    return this.request<T>(path, { method: 'GET' })
+  async get<T>(path: string, options?: RequestOptions): Promise<T> {
+    return this.request<T>(path, { method: 'GET', headers: options?.headers })
   }
 
-  async post<T>(path: string, body: unknown): Promise<T> {
+  async post<T>(path: string, body: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>(path, {
       method: 'POST',
       body: JSON.stringify(body),
+      headers: options?.headers,
     })
   }
 
-  async delete(path: string): Promise<void> {
-    await this.request<void>(path, { method: 'DELETE' })
+  async delete(path: string, options?: RequestOptions): Promise<void> {
+    await this.request<void>(path, { method: 'DELETE', headers: options?.headers })
   }
 }

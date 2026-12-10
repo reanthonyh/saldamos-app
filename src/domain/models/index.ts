@@ -2,4 +2,11 @@ export type { ParticipantBalance } from './participant-balance'
 export type { ExpenseItemData } from './expense'
 export type { ExpenseParticipant, AddExpenseInput } from './expense-input'
 export type { SettlementTransfer } from './settlement-transfer'
-export type { RecentGroup, CreateGroupInput, Group, GroupTab } from './group'
+export type {
+  RecentGroup,
+  CreateGroupInput,
+  Group,
+  GroupDetails,
+  GroupParticipant,
+  GroupTab,
+} from './group'

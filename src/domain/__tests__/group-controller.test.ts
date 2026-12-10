@@ -107,4 +107,35 @@ describe('GroupController', () => {
 
     await expect(controller.joinGroup('ABC123')).rejects.toThrow('No existe un grupo con ese código')
   })
+
+  it('getGroup calls GET /groups/{code} and returns the group with participants', async () => {
+    const details = {
+      code: 'ABC123',
+      name: 'Amigos',
+      participants: [
+        { id: 'p1', name: 'Ana' },
+        { id: 'p2', name: 'Beto' },
+      ],
+    }
+    getMock.mockResolvedValue({ group: details })
+
+    const result = await controller.getGroup('ABC 123')
+
+    expect(getMock).toHaveBeenCalledWith('/groups/ABC%20123')
+    expect(result).toEqual(details)
+  })
+
+  it('getGroup throws when the Edge Function returns a business error with a 2xx status', async () => {
+    getMock.mockResolvedValue({ error: 'Group not found' })
+
+    await expect(controller.getGroup('ABC123')).rejects.toThrow('Group not found')
+  })
+
+  it('getGroup throws when the Edge Function answers a 2xx with an empty body', async () => {
+    getMock.mockResolvedValue(undefined)
+
+    await expect(controller.getGroup('ABC123')).rejects.toThrow(
+      'No se pudo leer el grupo: respuesta inválida del servidor.',
+    )
+  })
 })

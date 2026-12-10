@@ -71,6 +71,7 @@ These are read by `src/domain/config/supabase.ts` and injected into every Edge F
 5. **Edge Function paths expected by controllers:**
    - `POST /functions/v1/groups` → `{ group }`
    - `GET /functions/v1/groups/recent` → `{ group }[]`
+   - `GET /functions/v1/groups/{code}` → `{ group: { code, name, participants: [{ id, name }] } }`
    - `POST /functions/v1/groups/{code}/join` → `{ group }`
    - `GET /functions/v1/expenses?groupCode=` → `ExpenseItemData[]`
    - `POST /functions/v1/expenses` → `{ expense }`

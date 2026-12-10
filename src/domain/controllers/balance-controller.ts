@@ -1,5 +1,5 @@
 import type { ParticipantBalance } from '../models'
-import type { SupabaseEdgeFunctionClient } from './supabase-client'
+import { groupCodeHeaders, type SupabaseEdgeFunctionClient } from './supabase-client'
 
 const BALANCES_PATH = '/balances'
 
@@ -11,8 +11,11 @@ export class BalanceController {
   }
 
   async calculateBalances(groupCode: string): Promise<ParticipantBalance[]> {
-    return this.client.get<ParticipantBalance[]>(
-      `${BALANCES_PATH}?groupCode=${encodeURIComponent(groupCode)}`,
+    return (
+      (await this.client.get<ParticipantBalance[] | undefined>(
+        `${BALANCES_PATH}?groupCode=${encodeURIComponent(groupCode)}`,
+        groupCodeHeaders(groupCode),
+      )) ?? []
     )
   }
 }

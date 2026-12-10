@@ -1,5 +1,5 @@
 import type { SettlementTransfer } from '../models'
-import type { SupabaseEdgeFunctionClient } from './supabase-client'
+import { groupCodeHeaders, type SupabaseEdgeFunctionClient } from './supabase-client'
 
 const SETTLEMENTS_PATH = '/settlements'
 
@@ -11,8 +11,11 @@ export class SettlementController {
   }
 
   async calculateSettlements(groupCode: string): Promise<SettlementTransfer[]> {
-    return this.client.get<SettlementTransfer[]>(
-      `${SETTLEMENTS_PATH}?groupCode=${encodeURIComponent(groupCode)}`,
+    return (
+      (await this.client.get<SettlementTransfer[] | undefined>(
+        `${SETTLEMENTS_PATH}?groupCode=${encodeURIComponent(groupCode)}`,
+        groupCodeHeaders(groupCode),
+      )) ?? []
     )
   }
 }
