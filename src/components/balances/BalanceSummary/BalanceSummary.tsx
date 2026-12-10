@@ -1,23 +1,13 @@
 import './BalanceSummary.css'
+import type { ParticipantBalance } from '../../../domain/models'
+import { formatSoles } from '../../../domain/utils/format-soles'
 
-export interface ParticipantBalance {
-  participantId: string
-  participantName: string
-  amountPaidCents: number
-  amountConsumedCents: number
-}
+export type { ParticipantBalance } from '../../../domain/models'
 
 interface BalanceSummaryProps {
   balances: ParticipantBalance[]
   state: 'loading' | 'error' | 'ready'
   onRetry: () => void
-}
-
-function formatSoles(amountCents: number) {
-  const absoluteCents = Math.abs(amountCents)
-  const soles = Math.floor(absoluteCents / 100).toLocaleString('es-PE')
-  const cents = String(absoluteCents % 100).padStart(2, '0')
-  return `S/ ${soles}.${cents}`
 }
 
 function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {

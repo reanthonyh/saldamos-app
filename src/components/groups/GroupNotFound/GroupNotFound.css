@@ -1,14 +1,16 @@
 .group-not-found {
-  display: grid;
+  display: flex;
   min-height: 100svh;
-  place-items: center;
+  align-items: center;
+  justify-content: center;
   padding: var(--space-4);
 }
 
 .group-not-found__card {
-  display: grid;
-  width: min(100%, 36rem);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-5);
+  width: min(100%, 36rem);
   padding: clamp(var(--space-4), 5vw, var(--space-7));
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
