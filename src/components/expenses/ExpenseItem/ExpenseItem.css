@@ -1,6 +1,6 @@
 .expense-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4);
@@ -12,6 +12,8 @@
 
 .expense-item__details {
   min-width: 0;
+  flex: 1 1 auto;
+  text-align: left;
 }
 
 .expense-item__details h3,
@@ -30,8 +32,6 @@
 }
 
 .expense-item__delete {
-  grid-column: 1 / -1;
-  justify-self: start;
   min-height: 2.75rem;
   padding-inline: var(--space-4);
   border: 1px solid var(--border);
@@ -48,14 +48,4 @@
 
 .expense-item__error {
   color: var(--danger);
-}
-
-@container (min-width: 40rem) {
-  .expense-item {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-  }
-
-  .expense-item__delete {
-    grid-column: auto;
-  }
 }

@@ -16,13 +16,15 @@
 }
 
 .add-expense-dialog__form {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
   margin-block-start: var(--space-4);
 }
 
 .add-expense-dialog__field {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-1);
   color: var(--text-h);
   font-weight: 600;
@@ -69,7 +71,8 @@
 }
 
 .add-expense-dialog__preview {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-3);
   border-radius: var(--radius-sm);

@@ -1,17 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type SyntheticEvent } from 'react'
 import './AddExpenseDialog.css'
+import type { ExpenseParticipant, AddExpenseInput } from '../../../domain/models'
 
-export interface ExpenseParticipant {
-  id: string
-  name: string
-}
+export type { ExpenseParticipant, AddExpenseInput } from '../../../domain/models'
 
-export interface AddExpenseInput {
-  description: string
-  amountCents: number
-  payerId: string
-  splitParticipantIds: string[]
-}
+import { formatSoles } from '../../../domain/utils/format-soles'
 
 interface AddExpenseDialogProps {
   open: boolean
@@ -32,12 +25,6 @@ function parseAmountCents(value: string): number | null {
   const amountCents = soles * 100 + cents
 
   return Number.isSafeInteger(amountCents) && amountCents > 0 ? amountCents : null
-}
-
-function formatSoles(amountCents: number) {
-  const soles = Math.floor(amountCents / 100).toLocaleString('es-PE')
-  const cents = String(amountCents % 100).padStart(2, '0')
-  return `S/ ${soles}.${cents}`
 }
 
 function OpenAddExpenseDialog({

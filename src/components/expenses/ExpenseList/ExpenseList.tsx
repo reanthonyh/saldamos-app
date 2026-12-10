@@ -1,4 +1,5 @@
-import ExpenseItem, { type ExpenseItemData } from '../ExpenseItem/ExpenseItem'
+import ExpenseItem from '../ExpenseItem/ExpenseItem'
+import type { ExpenseItemData } from '../../../domain/models'
 import './ExpenseList.css'
 
 interface ExpenseListProps {

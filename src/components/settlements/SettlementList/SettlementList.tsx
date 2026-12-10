@@ -1,22 +1,14 @@
 import './SettlementList.css'
+import type { SettlementTransfer } from '../../../domain/models'
 
-export interface SettlementTransfer {
-  id: string
-  debtorName: string
-  creditorName: string
-  amountCents: number
-}
+export type { SettlementTransfer } from '../../../domain/models'
+
+import { formatSoles } from '../../../domain/utils/format-soles'
 
 interface SettlementListProps {
   transfers: SettlementTransfer[]
   state: 'loading' | 'error' | 'ready'
   onRetry: () => void
-}
-
-function formatSoles(amountCents: number) {
-  const soles = Math.floor(amountCents / 100).toLocaleString('es-PE')
-  const cents = String(amountCents % 100).padStart(2, '0')
-  return `S/ ${soles}.${cents}`
 }
 
 function SettlementList({

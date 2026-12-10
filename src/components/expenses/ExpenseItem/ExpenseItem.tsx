@@ -1,26 +1,13 @@
 import { useState } from 'react'
 import './ExpenseItem.css'
+import type { ExpenseItemData } from '../../../domain/models'
+import { formatSoles } from '../../../domain/utils/format-soles'
 
-export interface ExpenseItemData {
-  id: string
-  description: string
-  payerName: string
-  amountCents: number
-  participantCount: number
-  createdByName: string
-  createdAt: string
-}
+export type { ExpenseItemData } from '../../../domain/models'
 
 interface ExpenseItemProps {
   expense: ExpenseItemData
   onDelete: (expenseId: string) => Promise<void>
-}
-
-function formatSoles(amountCents: number) {
-  const absoluteCents = Math.abs(amountCents)
-  const soles = Math.floor(absoluteCents / 100).toLocaleString('es-PE')
-  const cents = String(absoluteCents % 100).padStart(2, '0')
-  return `S/ ${soles}.${cents}`
 }
 
 function ExpenseItem({ expense, onDelete }: ExpenseItemProps) {
