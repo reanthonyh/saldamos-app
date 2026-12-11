@@ -1,26 +1,12 @@
 import { useState } from 'react'
-import './ExpenseItem.css'
+import type { ExpenseItemData } from '../../../domain/models'
+import { formatSoles } from '../../../domain/utils/format-soles'
 
-export interface ExpenseItemData {
-  id: string
-  description: string
-  payerName: string
-  amountCents: number
-  participantCount: number
-  createdByName: string
-  createdAt: string
-}
+export type { ExpenseItemData } from '../../../domain/models'
 
 interface ExpenseItemProps {
   expense: ExpenseItemData
   onDelete: (expenseId: string) => Promise<void>
-}
-
-function formatSoles(amountCents: number) {
-  const absoluteCents = Math.abs(amountCents)
-  const soles = Math.floor(absoluteCents / 100).toLocaleString('es-PE')
-  const cents = String(absoluteCents % 100).padStart(2, '0')
-  return `S/ ${soles}.${cents}`
 }
 
 function ExpenseItem({ expense, onDelete }: ExpenseItemProps) {
@@ -42,27 +28,27 @@ function ExpenseItem({ expense, onDelete }: ExpenseItemProps) {
   }
 
   return (
-    <li className="expense-item">
-      <div className="expense-item__details">
-        <h3>{expense.description}</h3>
-        <p>
+    <li className="@container flex flex-wrap items-center gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-[var(--space-4)]">
+      <div className="min-w-0 flex-[1_1_auto] text-left">
+        <h3 className="m-0 break-words">{expense.description}</h3>
+        <p className="mt-[var(--space-1)] mb-0 break-words">
           Pagó {expense.payerName} · dividido entre {expense.participantCount}
         </p>
-        <p>
+        <p className="mt-[var(--space-1)] mb-0 break-words">
           Creado por {expense.createdByName} ·{' '}
           <time dateTime={expense.createdAt}>
             {new Date(expense.createdAt).toLocaleString('es-PE')}
           </time>
         </p>
         {deleteFailed && (
-          <p className="expense-item__error" role="alert">
+          <p className="mt-[var(--space-1)] mb-0 break-words text-[var(--danger)]" role="alert">
             No se pudo eliminar el gasto. Inténtalo de nuevo.
           </p>
         )}
       </div>
-      <strong className="expense-item__amount">{formatSoles(expense.amountCents)}</strong>
+      <strong className="whitespace-nowrap text-[var(--text-h)]">{formatSoles(expense.amountCents)}</strong>
       <button
-        className="expense-item__delete"
+        className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-4)] font-bold text-[var(--text-h)] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60"
         disabled={deleting}
         onClick={() => void handleDelete()}
         type="button"

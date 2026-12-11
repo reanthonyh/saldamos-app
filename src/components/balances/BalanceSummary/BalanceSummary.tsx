@@ -1,23 +1,12 @@
-import './BalanceSummary.css'
+import type { ParticipantBalance } from '../../../domain/models'
+import { formatSoles } from '../../../domain/utils/format-soles'
 
-export interface ParticipantBalance {
-  participantId: string
-  participantName: string
-  amountPaidCents: number
-  amountConsumedCents: number
-}
+export type { ParticipantBalance } from '../../../domain/models'
 
 interface BalanceSummaryProps {
   balances: ParticipantBalance[]
   state: 'loading' | 'error' | 'ready'
   onRetry: () => void
-}
-
-function formatSoles(amountCents: number) {
-  const absoluteCents = Math.abs(amountCents)
-  const soles = Math.floor(absoluteCents / 100).toLocaleString('es-PE')
-  const cents = String(absoluteCents % 100).padStart(2, '0')
-  return `S/ ${soles}.${cents}`
 }
 
 function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {
@@ -28,11 +17,11 @@ function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {
 
   if (state === 'loading') {
     return (
-      <section className="balance-summary" aria-labelledby="balance-summary-title">
+      <section className="@container p-[clamp(var(--space-4),4vw,var(--space-6))]" aria-labelledby="balance-summary-title">
         <h2 id="balance-summary-title">Saldos</h2>
-        <ul className="balance-summary__skeletons" aria-label="Cargando saldos">
+        <ul className="mt-[var(--space-4)] flex list-none flex-col gap-[var(--space-3)] p-0" aria-label="Cargando saldos">
           {[0, 1, 2].map((row) => (
-            <li key={row} aria-hidden="true" />
+            <li className="min-h-32 animate-pulse rounded-[var(--radius-md)] bg-[var(--surface-muted)] motion-reduce:animate-none" key={row} aria-hidden="true" />
           ))}
         </ul>
       </section>
@@ -41,11 +30,11 @@ function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {
 
   if (state === 'error' || totalBalanceCents !== 0) {
     return (
-      <section className="balance-summary" aria-labelledby="balance-summary-title">
+      <section className="@container p-[clamp(var(--space-4),4vw,var(--space-6))]" aria-labelledby="balance-summary-title">
         <h2 id="balance-summary-title">Saldos</h2>
-        <div className="balance-summary__state" role="alert">
-          <p>No se pudieron calcular los saldos.</p>
-          <button onClick={onRetry} type="button">
+        <div className="mt-[var(--space-4)] flex flex-col items-start gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]" role="alert">
+          <p className="m-0">No se pudieron calcular los saldos.</p>
+          <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-[var(--space-4)] font-bold text-[var(--bg)] hover:shadow-[var(--shadow)]" onClick={onRetry} type="button">
             Reintentar
           </button>
         </div>
@@ -54,9 +43,9 @@ function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {
   }
 
   return (
-    <section className="balance-summary" aria-labelledby="balance-summary-title">
+    <section className="@container p-[clamp(var(--space-4),4vw,var(--space-6))]" aria-labelledby="balance-summary-title">
       <h2 id="balance-summary-title">Saldos</h2>
-      <ul className="balance-summary__list">
+      <ul className="mt-[var(--space-4)] flex list-none flex-col gap-[var(--space-3)] p-0">
         {balances.map((balance) => {
           const netCents = balance.amountPaidCents - balance.amountConsumedCents
           const status =
@@ -67,24 +56,24 @@ function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {
                 : 'Está al día'
 
           return (
-            <li className="balance-summary__item" key={balance.participantId}>
-              <h3>{balance.participantName}</h3>
-              <dl className="balance-summary__amounts">
-                <div>
+            <li className="min-w-0 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-[var(--space-4)]" key={balance.participantId}>
+              <h3 className="mb-[var(--space-3)] mt-0 break-words">{balance.participantName}</h3>
+              <dl className="m-0 flex flex-col gap-[var(--space-2)]">
+                <div className="flex items-center gap-[var(--space-2)]">
                   <dt>Total pagado</dt>
-                  <dd>{formatSoles(balance.amountPaidCents)}</dd>
+                  <dd className="m-0 flex-1 text-center font-semibold text-[var(--text-h)]">{formatSoles(balance.amountPaidCents)}</dd>
                 </div>
-                <div>
+                <div className="flex items-center gap-[var(--space-2)]">
                   <dt>Total que le corresponde pagar</dt>
-                  <dd>{formatSoles(balance.amountConsumedCents)}</dd>
+                  <dd className="m-0 flex-1 text-center font-semibold text-[var(--text-h)]">{formatSoles(balance.amountConsumedCents)}</dd>
                 </div>
               </dl>
-              <p className="balance-summary__status">{status}</p>
+              <p className="mb-0 mt-[var(--space-3)] font-bold text-[var(--text-h)]">{status}</p>
             </li>
           )
         })}
       </ul>
-      <footer className="balance-summary__total">
+      <footer className="mt-[var(--space-4)] flex justify-between gap-[var(--space-3)] border-t border-[var(--border)] p-[var(--space-4)] text-[var(--text-h)]">
         <span>Total</span>
         <strong>S/ 0.00</strong>
       </footer>
