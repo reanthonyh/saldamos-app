@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 import HomeScreen from '../../components/groups/HomeScreen/HomeScreen'
-import './Inicio.css'
 import type { RecentGroup } from '../../domain/models'
 import { GroupController } from '../../domain/controllers/group-controller'
 import { SupabaseEdgeFunctionClient } from '../../domain/controllers/supabase-client'
@@ -125,7 +124,7 @@ export default function Inicio({ navigate }: InicioProps) {
   )
 
   return (
-    <section className="inicio">
+    <section className="flex flex-col items-center @container p-[clamp(var(--space-4),5vw,var(--space-6))]">
       <HomeScreen
         recentGroups={recentGroups}
         creating={creating}

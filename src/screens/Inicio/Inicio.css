@@ -1,7 +1,0 @@
-.inicio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: clamp(var(--space-4), 5vw, var(--space-6));
-  container-type: inline-size;
-}

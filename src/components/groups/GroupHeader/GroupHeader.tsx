@@ -1,5 +1,3 @@
-import './GroupHeader.css'
-
 export type GroupTab = 'expenses' | 'balances' | 'settlement'
 
 interface GroupHeaderProps {
@@ -30,32 +28,32 @@ function GroupHeader({
   onDelegateLeadership,
 }: GroupHeaderProps) {
   return (
-    <div className="group-header-container">
-      <header className="group-header">
-        <div className="group-header__identity">
+    <div className="@container">
+      <header className="flex flex-col gap-[var(--space-4)] border-b border-[var(--border)] p-[clamp(var(--space-4),4vw,var(--space-6))] @[48rem]:flex-row @[48rem]:items-end">
+        <div className="flex min-w-0 flex-col gap-[var(--space-2)] @[48rem]:flex-[1_1_auto]">
           <h1>{groupName}</h1>
-          <div className="group-header__code">
+          <div className="flex flex-wrap items-center gap-[var(--space-2)] font-[family-name:var(--mono)] text-[var(--text)]">
             <span>{groupCode}</span>
-            <button type="button" onClick={() => onCopyCode(groupCode)}>
+            <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-3)] font-[family-name:var(--sans)] text-[var(--text-h)] hover:border-[var(--accent-border)]" type="button" onClick={() => onCopyCode(groupCode)}>
               Copiar código
             </button>
           </div>
         </div>
         {canManageGroup && onRegenerateCode && onDelegateLeadership && (
-          <div className="group-header__admin-actions">
-            <button type="button" onClick={onRegenerateCode}>
+          <div className="flex flex-wrap gap-[var(--space-2)]">
+            <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-3)] text-[var(--text-h)] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)]" type="button" onClick={onRegenerateCode}>
               Regenerar código
             </button>
-            <button type="button" onClick={onDelegateLeadership}>
+            <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-3)] text-[var(--text-h)] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)]" type="button" onClick={onDelegateLeadership}>
               Delegar liderazgo
             </button>
           </div>
         )}
-        <nav className="group-header__tabs" aria-label="Secciones del grupo" role="tablist">
+        <nav className="flex flex-wrap gap-[var(--space-2)]" aria-label="Secciones del grupo" role="tablist">
           {tabs.map((tab) => (
             <button
               aria-selected={activeTab === tab.id}
-              className="group-header__tab"
+              className="min-h-11 flex-[0_1_7rem] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-3)] text-[var(--text-h)] hover:border-[var(--accent-border)] aria-selected:border-[var(--accent)] aria-selected:bg-[var(--accent-bg)] aria-selected:font-bold @[48rem]:flex-[0_1_auto]"
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
               role="tab"
