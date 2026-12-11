@@ -1,7 +1,10 @@
 import React from 'react'
+import Showcase from './Showcase';
 
 export const App = () => {
   return (
-    <div>App</div>
+    <>
+      <Showcase />
+    </>
   )
 }

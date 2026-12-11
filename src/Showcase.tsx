@@ -7,7 +7,6 @@ import GroupHeader, { type GroupTab } from './components/groups/GroupHeader/Grou
 import GroupNotFound from './components/groups/GroupNotFound/GroupNotFound'
 import HomeScreen from './components/groups/HomeScreen/HomeScreen'
 import SettlementList from './components/settlements/SettlementList/SettlementList'
-import './Showcase.css'
 
 const participants = [
   { id: 'camila', name: 'Camila' },
@@ -76,14 +75,14 @@ function Showcase() {
   const [dialogOpen, setDialogOpen] = useState(false)
 
   return (
-    <div className="showcase">
-      <header className="showcase__intro">
-        <p>Vista previa de componentes</p>
+    <div className="w-full p-[clamp(var(--space-4),4vw,var(--space-6))] text-start">
+      <header className="mb-[var(--space-6)] text-center">
+        <p className="font-bold text-[var(--accent)]">Vista previa de componentes</p>
         <h1>Saldamos</h1>
       </header>
 
-      <section className="showcase__section">
-        <h2 className="showcase__title">Inicio</h2>
+      <section className="min-w-0 border-t border-[var(--border)] py-[var(--space-5)]">
+        <h2 className="mb-[var(--space-3)]">Inicio</h2>
         <HomeScreen
           recentGroups={[
             { code: 'VIAJE26', name: 'Viaje a Cusco' },
@@ -97,8 +96,8 @@ function Showcase() {
         />
       </section>
 
-      <section className="showcase__section">
-        <h2 className="showcase__title">Encabezado del grupo</h2>
+      <section className="min-w-0 border-t border-[var(--border)] py-[var(--space-5)]">
+        <h2 className="mb-[var(--space-3)]">Encabezado del grupo</h2>
         <GroupHeader
           groupName="Viaje a Cusco"
           groupCode="VIAJE26"
@@ -111,8 +110,8 @@ function Showcase() {
         />
       </section>
 
-      <section className="showcase__section">
-        <h2 className="showcase__title">Lista de gastos</h2>
+      <section className="min-w-0 border-t border-[var(--border)] py-[var(--space-5)]">
+        <h2 className="mb-[var(--space-3)]">Lista de gastos</h2>
         <ExpenseList
           expenses={expenses}
           state="ready"
@@ -121,7 +120,7 @@ function Showcase() {
           onAddExpense={() => setDialogOpen(true)}
         />
         <button
-          className="showcase__dialog-trigger"
+          className="m-[var(--space-3)] min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent-bg)] px-[var(--space-4)] font-bold text-[var(--text-h)]"
           onClick={() => setDialogOpen(true)}
           type="button"
         >
@@ -129,26 +128,26 @@ function Showcase() {
         </button>
       </section>
 
-      <section className="showcase__section">
-        <h2 className="showcase__title">Gasto individual</h2>
+      <section className="min-w-0 border-t border-[var(--border)] py-[var(--space-5)]">
+        <h2 className="mb-[var(--space-3)]">Gasto individual</h2>
         <ExpenseItem
           expense={expenses[0]}
           onDelete={async () => undefined}
         />
       </section>
 
-      <section className="showcase__section">
-        <h2 className="showcase__title">Saldos</h2>
+      <section className="min-w-0 border-t border-[var(--border)] py-[var(--space-5)]">
+        <h2 className="mb-[var(--space-3)]">Saldos</h2>
         <BalanceSummary balances={balances} state="ready" onRetry={() => undefined} />
       </section>
 
-      <section className="showcase__section">
-        <h2 className="showcase__title">Liquidación</h2>
+      <section className="min-w-0 border-t border-[var(--border)] py-[var(--space-5)]">
+        <h2 className="mb-[var(--space-3)]">Liquidación</h2>
         <SettlementList transfers={transfers} state="ready" onRetry={() => undefined} />
       </section>
 
-      <section className="showcase__section">
-        <h2 className="showcase__title">Grupo no encontrado</h2>
+      <section className="min-w-0 border-t border-[var(--border)] py-[var(--space-5)]">
+        <h2 className="mb-[var(--space-3)]">Grupo no encontrado</h2>
         <GroupNotFound />
       </section>
 
