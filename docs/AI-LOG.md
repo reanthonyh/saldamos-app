@@ -26,14 +26,17 @@ Este archivo documenta las actividades realizadas con asistencia de IA, las dele
 ## Reglas de registro
 
 - Registrar cada delegacion relevante y el resultado que produjo.
-- Indicar el metodo usado: ODD para bugs pequeños o cambios acotados; SDD para cambios amplios, ambiguos o que afecten contratos publicos.
+- Indicar el metodo usado: ODD para bugs pequeños o cambios acotados; SDD para especificaciones, cambios amplios, ambiguos o que afecten contratos publicos.
 - Usar lenguaje preciso; evitar afirmaciones que no hayan sido verificadas.
 - Separar cambios hechos de propuestas pendientes.
 - Mencionar archivos modificados mediante rutas relativas.
 - Registrar errores encontrados y su resolucion.
 - No incluir claves, tokens, secretos ni datos personales sensibles.
 
-## Actividades
+
+
+
+## ACTIVIDADES
 
 ### 2026-12-7 - Componentes con Tailwind CSS
 
