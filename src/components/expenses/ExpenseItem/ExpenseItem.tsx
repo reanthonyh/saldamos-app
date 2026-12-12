@@ -20,7 +20,8 @@ function ExpenseItem({ expense, onDelete }: ExpenseItemProps) {
     setDeleteFailed(false)
     try {
       await onDelete(expense.id)
-    } catch {
+    } catch (error) {
+      console.error('[ExpenseItem] delete failed', error)
       setDeleteFailed(true)
     } finally {
       setDeleting(false)
@@ -34,12 +35,6 @@ function ExpenseItem({ expense, onDelete }: ExpenseItemProps) {
         <p className="mt-[var(--space-1)] mb-0 break-words">
           Pagó {expense.payerName} · dividido entre {expense.participantCount}
         </p>
-        <p className="mt-[var(--space-1)] mb-0 break-words">
-          Creado por {expense.createdByName} ·{' '}
-          <time dateTime={expense.createdAt}>
-            {new Date(expense.createdAt).toLocaleString('es-PE')}
-          </time>
-        </p>
         {deleteFailed && (
           <p className="mt-[var(--space-1)] mb-0 break-words text-[var(--danger)]" role="alert">
             No se pudo eliminar el gasto. Inténtalo de nuevo.
@@ -49,11 +44,12 @@ function ExpenseItem({ expense, onDelete }: ExpenseItemProps) {
       <strong className="whitespace-nowrap text-[var(--text-h)]">{formatSoles(expense.amountCents)}</strong>
       <button
         className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-4)] font-bold text-[var(--text-h)] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60"
+        aria-busy={deleting}
         disabled={deleting}
         onClick={() => void handleDelete()}
         type="button"
       >
-        {deleting ? 'Eliminando…' : 'Eliminar'}
+        Eliminar
       </button>
     </li>
   )

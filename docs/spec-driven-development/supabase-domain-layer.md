@@ -33,4 +33,5 @@ S5: Barrel exports (`src/domain/index.ts`, `src/domain/models/index.ts`, `src/do
 ## Log
 
 L1: Search for the models from a domain layer in Clean Architecture. There are some examples under the Components. And create a separate layer ('directory') where I will put the domain and controller logic to communicate this frontend with a Supabase's Edge Functions. Then provide me an explanation.
+
 L2: Created src/domain/ with models (ParticipantBalance, ExpenseItemData, ExpenseParticipant, AddExpenseInput, SettlementTransfer, RecentGroup, CreateGroupInput, Group, GroupTab), shared formatSoles util, Supabase Edge Function base client + group/expense/balance/settlement controllers, barrel exports. Migrated components to import shared models. Verification: tsc -b pass, vite build pass, oxlint pass (0 errors).

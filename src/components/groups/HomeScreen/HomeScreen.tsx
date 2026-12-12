@@ -12,6 +12,8 @@ interface HomeScreenProps {
   onCreateGroup: (input: CreateGroupInput) => void
   onJoinGroup: (code: string) => void
   onOpenRecentGroup: (code: string) => void
+  onClearCreateError?: () => void
+  onClearJoinError?: () => void
 }
 
 function HomeScreen({
@@ -23,6 +25,8 @@ function HomeScreen({
   onCreateGroup,
   onJoinGroup,
   onOpenRecentGroup,
+  onClearCreateError,
+  onClearJoinError,
 }: HomeScreenProps) {
   const [groupName, setGroupName] = useState('')
   const [participants, setParticipants] = useState(['', ''])
@@ -35,6 +39,10 @@ function HomeScreen({
   const participantError =
     cleanedParticipants.length < 2 && (createAttempted || cleanedParticipants.length > 0)
   const codeError = !groupCode.trim() && (joinAttempted || groupCode.length > 0)
+  const joinDescribedBy =
+    [codeError ? 'join-code-error' : null, joinError ? 'join-server-error' : null]
+      .filter((id): id is string => id !== null)
+      .join(' ') || undefined
 
   function updateParticipant(index: number, name: string) {
     setParticipants((current) =>
@@ -46,16 +54,22 @@ function HomeScreen({
 
   function handleCreateGroup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (creating) return
+
     setCreateAttempted(true)
-    if (!groupName.trim() || cleanedParticipants.length < 2 || creating) return
+    onClearCreateError?.()
+    if (!groupName.trim() || cleanedParticipants.length < 2) return
 
     onCreateGroup({ name: groupName.trim(), participants: cleanedParticipants })
   }
 
   function handleJoinGroup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (joining) return
+
     setJoinAttempted(true)
-    if (!groupCode.trim() || joining) return
+    onClearJoinError?.()
+    if (!groupCode.trim()) return
 
     onJoinGroup(groupCode.trim())
   }
@@ -78,7 +92,11 @@ function HomeScreen({
                 onChange={(event) => setGroupName(event.target.value)}
                 className="min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-h)]"
                 aria-invalid={nameError}
-                aria-describedby={nameError ? 'create-name-error' : undefined}
+                aria-describedby={
+                  [nameError ? 'create-name-error' : null, createError ? 'create-server-error' : null]
+                    .filter((id): id is string => id !== null)
+                    .join(' ') || undefined
+                }
               />
             </label>
             {nameError && (
@@ -97,11 +115,13 @@ function HomeScreen({
                     className="min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-h)]"
                     value={participant}
                     onChange={(event) => updateParticipant(index, event.target.value)}
+                    aria-invalid={participantError}
+                    aria-describedby={participantError ? 'create-participants-error' : undefined}
                   />
                 </label>
               ))}
               {participantError && (
-                <p className="m-0 text-[var(--danger)]" role="alert">
+                <p className="m-0 text-[var(--danger)]" id="create-participants-error" role="alert">
                   Agrega al menos dos participantes.
                 </p>
               )}
@@ -115,11 +135,11 @@ function HomeScreen({
             </fieldset>
 
             {createError && (
-              <p className="m-0 text-[var(--danger)]" role="alert">
+              <p className="m-0 text-[var(--danger)]" id="create-server-error" role="alert">
                 {createError}
               </p>
             )}
-            <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-[var(--space-4)] py-[var(--space-2)] font-bold text-[var(--bg)] transition-[background-color,border-color] duration-150 hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={creating}>
+            <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-[var(--space-4)] py-[var(--space-2)] font-bold text-[var(--bg)] transition-[background-color,border-color] duration-150 hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={creating} aria-busy={creating}>
               {creating ? 'Creando…' : 'Crear grupo'}
             </button>
           </form>
@@ -136,7 +156,7 @@ function HomeScreen({
                 onChange={(event) => setGroupCode(event.target.value)}
                 className="min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-h)]"
                 aria-invalid={codeError}
-                aria-describedby={codeError ? 'join-code-error' : undefined}
+                aria-describedby={joinDescribedBy}
               />
             </label>
             {codeError && (
@@ -145,11 +165,11 @@ function HomeScreen({
               </p>
             )}
             {joinError && (
-              <p className="m-0 text-[var(--danger)]" role="alert">
+              <p className="m-0 text-[var(--danger)]" id="join-server-error" role="alert">
                 {joinError}
               </p>
             )}
-            <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-[var(--space-4)] py-[var(--space-2)] font-bold text-[var(--bg)] transition-[background-color,border-color] duration-150 hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={joining}>
+            <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-[var(--space-4)] py-[var(--space-2)] font-bold text-[var(--bg)] transition-[background-color,border-color] duration-150 hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={joining} aria-busy={joining}>
               Entrar
             </button>
           </form>

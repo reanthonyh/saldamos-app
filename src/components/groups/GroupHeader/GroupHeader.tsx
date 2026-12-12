@@ -1,3 +1,5 @@
+import { useRef, type KeyboardEvent } from 'react'
+
 export type GroupTab = 'expenses' | 'balances' | 'settlement'
 
 interface GroupHeaderProps {
@@ -27,6 +29,32 @@ function GroupHeader({
   onRegenerateCode,
   onDelegateLeadership,
 }: GroupHeaderProps) {
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) {
+    let nextIndex: number
+    switch (event.key) {
+      case 'ArrowRight':
+        nextIndex = (currentIndex + 1) % tabs.length
+        break
+      case 'ArrowLeft':
+        nextIndex = (currentIndex - 1 + tabs.length) % tabs.length
+        break
+      case 'Home':
+        nextIndex = 0
+        break
+      case 'End':
+        nextIndex = tabs.length - 1
+        break
+      default:
+        return
+    }
+
+    event.preventDefault()
+    tabRefs.current[nextIndex]?.focus()
+    onTabChange(tabs[nextIndex].id)
+  }
+
   return (
     <div className="@container">
       <header className="flex flex-col gap-[var(--space-4)] border-b border-[var(--border)] p-[clamp(var(--space-4),4vw,var(--space-6))] @[48rem]:flex-row @[48rem]:items-end">
@@ -50,13 +78,20 @@ function GroupHeader({
           </div>
         )}
         <nav className="flex flex-wrap gap-[var(--space-2)]" aria-label="Secciones del grupo" role="tablist">
-          {tabs.map((tab) => (
+          {tabs.map((tab, index) => (
             <button
               aria-selected={activeTab === tab.id}
+              aria-controls="group-tab-panel"
               className="min-h-11 flex-[0_1_7rem] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-3)] text-[var(--text-h)] hover:border-[var(--accent-border)] aria-selected:border-[var(--accent)] aria-selected:bg-[var(--accent-bg)] aria-selected:font-bold @[48rem]:flex-[0_1_auto]"
+              id={`group-tab-${tab.id}`}
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+              ref={(element) => {
+                tabRefs.current[index] = element
+              }}
               role="tab"
+              tabIndex={activeTab === tab.id ? 0 : -1}
               type="button"
             >
               {tab.label}

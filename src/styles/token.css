@@ -31,7 +31,7 @@
   --radius-md: 0.875rem;
   --radius-lg: 1.25rem;
 
-  color-scheme: light dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   font-family: var(--sans);
@@ -41,8 +41,8 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme='dark'] {
+    color-scheme: dark;
     --text: #9ca3af;
     --text-h: #f3f4f6;
     --bg: #16171d;
@@ -59,5 +59,4 @@
     --overlay: rgb(0 0 0 / 70%);
     --shadow:
       rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
 }

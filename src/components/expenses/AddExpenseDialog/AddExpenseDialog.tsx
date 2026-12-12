@@ -154,11 +154,16 @@ function OpenAddExpenseDialog({
             </select>
           </label>
 
-          <fieldset className="flex min-w-0 flex-wrap gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-0 p-0">
+          <fieldset
+            aria-describedby={splitError ? 'expense-split-error' : undefined}
+            className="flex min-w-0 flex-wrap gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-0 p-0"
+          >
             <legend className="mb-[var(--space-2)] font-bold text-[var(--text-h)]">¿Entre quiénes dividimos?</legend>
             {participants.map((participant) => (
               <label className="inline-flex min-h-11 items-center gap-[var(--space-2)]" key={participant.id}>
                 <input
+                  aria-describedby={splitError ? 'expense-split-error' : undefined}
+                  aria-invalid={splitError}
                   checked={selectedIds.includes(participant.id)}
                   onBlur={() => setTouched((current) => ({ ...current, split: true }))}
                   onChange={() => toggleParticipant(participant.id)}
@@ -170,7 +175,7 @@ function OpenAddExpenseDialog({
             ))}
           </fieldset>
           {splitError && (
-            <p className="m-0 text-[var(--danger)]" role="alert">
+            <p className="m-0 text-[var(--danger)]" id="expense-split-error" role="alert">
               Selecciona al menos una persona.
             </p>
           )}

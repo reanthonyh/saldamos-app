@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import Inicio from './screens/Inicio/Inicio'
-import Grupo from './screens/Grupo/Grupo'
+import HomePage from './pages/HomePage'
+import GroupPage from './pages/GroupPage'
 import GroupNotFound from './components/groups/GroupNotFound/GroupNotFound'
 
 const GROUP_ROUTE = /^\/g\/([^/]+)\/?$/
@@ -30,12 +30,12 @@ export default function Router() {
   }, [])
 
   if (pathname === '/' || pathname === '') {
-    return <Inicio navigate={navigate} />
+    return <HomePage navigate={navigate} />
   }
 
   const groupCode = decodeGroupCode(pathname)
   if (groupCode) {
-    return <Grupo code={groupCode} key={groupCode} navigate={navigate} />
+    return <GroupPage code={groupCode} key={groupCode} navigate={navigate} />
   }
 
   return <GroupNotFound />

@@ -10,6 +10,10 @@ interface ExpenseListProps {
 }
 
 function ExpenseList({ expenses, state, onRetry, onDelete, onAddExpense }: ExpenseListProps) {
+  const newestFirst = [...expenses].sort(
+    (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
+  )
+
   return (
     <section className="@container p-[clamp(var(--space-4),4vw,var(--space-6))]" aria-labelledby="expense-list-title">
       <div className="mb-[var(--space-4)] flex flex-wrap items-center justify-between gap-[var(--space-3)]">
@@ -23,8 +27,8 @@ function ExpenseList({ expenses, state, onRetry, onDelete, onAddExpense }: Expen
         <ul className="flex list-none flex-col gap-[var(--space-3)] p-0" aria-label="Cargando gastos">
           {[0, 1, 2].map((row) => (
             <li className="flex flex-col gap-[var(--space-2)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-[var(--space-4)]" key={row} aria-hidden="true">
-              <span className="block h-4 w-[min(100%,24rem)] animate-pulse rounded-[var(--radius-sm)] bg-[var(--surface-muted)]" />
-              <span className="block h-4 w-[min(70%,16rem)] animate-pulse rounded-[var(--radius-sm)] bg-[var(--surface-muted)]" />
+              <span className="block h-4 w-[min(100%,24rem)] animate-pulse rounded-[var(--radius-sm)] bg-[var(--surface-muted)] motion-reduce:animate-none" />
+              <span className="block h-4 w-[min(70%,16rem)] animate-pulse rounded-[var(--radius-sm)] bg-[var(--surface-muted)] motion-reduce:animate-none" />
             </li>
           ))}
         </ul>
@@ -45,7 +49,7 @@ function ExpenseList({ expenses, state, onRetry, onDelete, onAddExpense }: Expen
 
       {state === 'ready' && expenses.length > 0 && (
         <ul className="flex list-none flex-col gap-[var(--space-3)] p-0">
-          {expenses.map((expense) => (
+          {newestFirst.map((expense) => (
             <ExpenseItem expense={expense} key={expense.id} onDelete={onDelete} />
           ))}
         </ul>

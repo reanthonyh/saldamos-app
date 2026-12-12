@@ -59,6 +59,28 @@ Este archivo documenta las actividades realizadas con asistencia de IA, las dele
 - **Pendientes:** Resolver el contrato de exportacion de `App` para habilitar el build general, fuera del alcance visual de esta actividad.
 - **Referencia:** `docs/spec-driven-development/ui-components-tailwind.md`.
 
+### 2026-12-11 - Fase 1 de pantallas MVP
+
+- **Objetivo:** Conectar las rutas con las pantallas de producción y completar la base de la vista de grupo.
+- **Metodo:** `SDD`.
+- **Delegacion:** Copilot CLI con herramientas locales de lectura, edicion y validacion.
+- **Solicitado por:** Responsable del proyecto.
+- **Estado:** Fase 1 completada; build de produccion bloqueado por un archivo de tokens ausente en el worktree.
+- **Cambios:**
+  - El responsable confirmo que reviso el codigo y autorizo avanzar con la fase.
+  - Se crearon `src/pages/HomePage.tsx` y `src/pages/GroupPage.tsx`, reutilizando los componentes existentes y los controladores de dominio.
+  - Se actualizo `src/router.tsx` para enrutar a las nuevas paginas.
+  - Se actualizaron las rutas de produccion en `docs/spec-driven-development/create-screens.md` y se marcaron T001 y T002 como completadas.
+- **Validacion:**
+  - `npx tsc -b`: aprobado.
+  - `npm test`: 5 archivos y 25 pruebas aprobados.
+  - `npm run lint`: aprobado.
+  - `npm run build`: bloqueado porque `src/index.css` importa `./styles/tokens.css`, que ya estaba ausente en el worktree; no se restauro ni modifico ese archivo.
+- **Resultado:**
+  - Las rutas de Home y grupo usan la nueva composicion de paginas de produccion; las operaciones remotas permanecen en los controladores existentes.
+- **Pendientes:** Resolver la ausencia de `src/styles/tokens.css` para habilitar el build completo y continuar con las fases restantes del SDD.
+- **Referencia:** `docs/spec-driven-development/create-screens.md`.
+
 ### 2026-12-11 - Consolidacion de especificacion del proyecto
 
 - **Objetivo:** Centralizar en `AGENTS.md` la informacion de negocio, pantallas, alcance, comunicacion con Edge Functions y modelo de datos.
@@ -77,3 +99,45 @@ Este archivo documenta las actividades realizadas con asistencia de IA, las dele
   - `AGENTS.md` conserva las reglas y especificaciones principales sin depender de documentos separados.
 - **Pendientes:** Ninguno.
 - **Referencia:** `AGENTS.md`.
+
+### 2026-12-11 - Fase 2 de pantallas MVP
+
+- **Objetivo:** Completar el recorrido de Inicio para crear grupos, entrar con un código y volver a grupos recientes.
+- **Metodo:** `SDD`.
+- **Delegacion:** Copilot CLI con herramientas locales de lectura y validacion.
+- **Solicitado por:** Responsable del proyecto.
+- **Estado:** Completado.
+- **Cambios:**
+  - Se verificaron los formularios de `src/components/groups/HomeScreen/HomeScreen.tsx`, incluidos los mensajes de validacion y su asociacion accesible con los campos.
+  - Se verifico el uso de `GroupController` para crear grupos, entrar con un codigo y consultar grupos recientes en `src/pages/HomePage.tsx`.
+  - Se marcaron T003, T004 y T005 como completadas en `docs/spec-driven-development/create-screens.md`.
+- **Validacion:**
+  - `npm run build`: aprobado.
+  - `npm test`: 5 archivos y 25 pruebas aprobados.
+  - `npm run lint`: aprobado.
+- **Resultado:**
+  - Inicio conserva los mensajes definidos, impide envios repetidos durante las operaciones y abre los grupos recientes desde los datos del controlador.
+- **Pendientes:** Continuar con la fase 3 del SDD.
+- **Referencia:** `docs/spec-driven-development/create-screens.md`.
+
+### 2026-12-11 - Fase 3 de pantallas MVP
+
+- **Objetivo:** Completar la lista de gastos, su eliminacion y el flujo de registro de gastos.
+- **Metodo:** `SDD`.
+- **Delegacion:** Copilot CLI con herramientas locales de lectura, edicion y validacion.
+- **Solicitado por:** Responsable del proyecto.
+- **Estado:** Completado.
+- **Cambios:**
+  - Se ordeno la lista de gastos del mas reciente al mas antiguo y se alineo la informacion visible con `docs/screens.md`, retirando creador y fecha.
+  - Se mantuvo la confirmacion y los estados de eliminacion; los errores se registran en consola y se muestran en la interfaz.
+  - Se asociaron los errores de seleccion de participantes con los controles correspondientes mediante atributos ARIA.
+  - Se verifico que `GroupPage` conecta el guardado y la eliminacion con `ExpenseController`, conserva el formulario al fallar el guardado y actualiza gastos, saldos y liquidacion al completar cambios.
+  - Se marcaron T006-T009 como completadas en `docs/spec-driven-development/create-screens.md`.
+- **Validacion:**
+  - `npm run build`: aprobado.
+  - `npm test`: 5 archivos y 25 pruebas aprobados.
+  - `npm run lint`: aprobado.
+- **Resultado:**
+  - El flujo de gastos respeta el orden, la presentacion y el manejo de errores especificados, manteniendo las operaciones remotas en los controladores de dominio.
+- **Pendientes:** Continuar con la fase 4 del SDD.
+- **Referencia:** `docs/spec-driven-development/create-screens.md`.
