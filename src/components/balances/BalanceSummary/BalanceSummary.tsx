@@ -58,15 +58,15 @@ function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {
           return (
             <li className="min-w-0 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-[var(--space-4)]" key={balance.participantId}>
               <h3 className="mb-[var(--space-3)] mt-0 break-words">{balance.participantName}</h3>
-              <dl className="m-0 flex flex-col gap-[var(--space-2)]">
-                <div className="flex items-center gap-[var(--space-2)]">
-                  <dt>Total pagado</dt>
-                  <dd className="m-0 flex-1 text-center font-semibold text-[var(--text-h)]">{formatSoles(balance.amountPaidCents)}</dd>
-                </div>
-                <div className="flex items-center gap-[var(--space-2)]">
-                  <dt>Total que le corresponde pagar</dt>
-                  <dd className="m-0 flex-1 text-center font-semibold text-[var(--text-h)]">{formatSoles(balance.amountConsumedCents)}</dd>
-                </div>
+              <dl className="m-0 grid grid-cols-[minmax(0,1fr)_max-content] gap-x-[var(--space-2)] gap-y-[var(--space-2)]">
+                <dt>Total pagado</dt>
+                <dd className="m-0 whitespace-nowrap text-right font-semibold tabular-nums text-[var(--text-h)]">
+                  {formatSoles(balance.amountPaidCents)}
+                </dd>
+                <dt>Total que le corresponde pagar</dt>
+                <dd className="m-0 whitespace-nowrap text-right font-semibold tabular-nums text-[var(--text-h)]">
+                  {formatSoles(balance.amountConsumedCents)}
+                </dd>
               </dl>
               <p className="mb-0 mt-[var(--space-3)] font-bold text-[var(--text-h)]">{status}</p>
             </li>

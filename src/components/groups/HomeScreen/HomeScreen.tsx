@@ -179,16 +179,18 @@ function HomeScreen({
       {recentGroups.length > 0 && (
         <section className="mt-[var(--space-5)] min-w-0 flex-[1_1_20rem] rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-[clamp(var(--space-4),3cqi,var(--space-6))]" aria-labelledby="recent-groups-title">
           <h2 id="recent-groups-title">Grupos recientes</h2>
-          <ul className="mt-[var(--space-4)] flex list-none flex-col gap-[var(--space-2)] p-0">
+          <ul className="mt-[var(--space-4)] max-h-80 overflow-y-auto overscroll-contain flex list-none flex-col gap-[var(--space-2)] p-0">
             {recentGroups.map((group) => (
               <li key={group.code}>
                 <button
                   type="button"
-                  className="flex min-h-11 w-full items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-3)] py-[var(--space-2)] text-start text-[var(--text-h)] hover:border-[var(--accent-border)]"
+                  className="flex min-h-11 min-w-0 w-full items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-3)] py-[var(--space-2)] text-start text-[var(--text-h)] hover:border-[var(--accent-border)]"
                   onClick={() => onOpenRecentGroup(group.code)}
                 >
-                  <span>{group.name}</span>
-                  <span className="font-[family-name:var(--mono)] text-[var(--text)]">{group.code}</span>
+                  <span className="min-w-0 flex-1 break-words">{group.name}</span>
+                  <span className="min-w-0 max-w-[55%] break-all text-right font-[family-name:var(--mono)] text-[var(--text)]">
+                    {group.code}
+                  </span>
                 </button>
               </li>
             ))}

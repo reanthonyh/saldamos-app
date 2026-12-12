@@ -46,10 +46,10 @@ function SettlementList({
         <ol className="mt-[var(--space-4)] flex list-none flex-col gap-[var(--space-3)] p-0">
           {transfers.map((transfer) => (
             <li className="flex flex-wrap items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-[var(--space-4)] text-[var(--text-h)]" key={transfer.id}>
-              <span>
+              <span className="min-w-0 flex-[1_1_100%] break-words @[40rem]:flex-[1_1_auto]">
                 {transfer.debtorName} paga a {transfer.creditorName}
               </span>
-              <span className="flex flex-wrap items-center gap-[var(--space-2)]">
+              <span className="flex w-full min-w-0 flex-wrap items-center gap-[var(--space-2)] @[40rem]:w-auto">
                 <span>{transfer.status === 'PAID' ? 'Pagado' : 'Debe'}</span>
                 {transfer.imageUrl && (
                   <a

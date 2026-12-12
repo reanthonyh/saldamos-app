@@ -59,9 +59,9 @@ function GroupHeader({
     <div className="@container">
       <header className="flex flex-col gap-[var(--space-4)] border-b border-[var(--border)] p-[clamp(var(--space-4),4vw,var(--space-6))] @[48rem]:flex-row @[48rem]:items-end">
         <div className="flex min-w-0 flex-col gap-[var(--space-2)] @[48rem]:flex-[1_1_auto]">
-          <h1>{groupName}</h1>
-          <div className="flex flex-wrap items-center gap-[var(--space-2)] font-[family-name:var(--mono)] text-[var(--text)]">
-            <span>{groupCode}</span>
+          <h1 className="break-words">{groupName}</h1>
+          <div className="flex min-w-0 flex-wrap items-center gap-[var(--space-2)] font-[family-name:var(--mono)] text-[var(--text)]">
+            <span className="min-w-0 max-w-full break-all">{groupCode}</span>
             <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-3)] font-[family-name:var(--sans)] text-[var(--text-h)] hover:border-[var(--accent-border)]" type="button" onClick={() => onCopyCode(groupCode)}>
               Copiar código
             </button>

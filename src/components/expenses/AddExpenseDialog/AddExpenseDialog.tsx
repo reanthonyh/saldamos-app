@@ -160,7 +160,7 @@ function OpenAddExpenseDialog({
           >
             <legend className="mb-[var(--space-2)] font-bold text-[var(--text-h)]">¿Entre quiénes dividimos?</legend>
             {participants.map((participant) => (
-              <label className="inline-flex min-h-11 items-center gap-[var(--space-2)]" key={participant.id}>
+              <label className="inline-flex min-h-11 min-w-0 max-w-full items-center gap-[var(--space-2)]" key={participant.id}>
                 <input
                   aria-describedby={splitError ? 'expense-split-error' : undefined}
                   aria-invalid={splitError}
@@ -170,7 +170,7 @@ function OpenAddExpenseDialog({
                   className="size-5 accent-[var(--accent)]"
                   type="checkbox"
                 />
-                <span>{participant.name}</span>
+                <span className="break-words">{participant.name}</span>
               </label>
             ))}
           </fieldset>
@@ -185,13 +185,13 @@ function OpenAddExpenseDialog({
               {selectedParticipants.map((participant, index) => {
                 const share = baseShare + (index < remainder ? 1 : 0)
                 return (
-                  <p className="m-0" key={participant.id}>
+                  <p className="m-0 break-words" key={participant.id}>
                     {participant.name}: {formatSoles(share)}
                   </p>
                 )
               })}
               {remainder > 0 && (
-                <p className="m-0">
+                <p className="m-0 break-words">
                   {remainder === 1 ? 'El centavo sobrante va a ' : 'Los centavos sobrantes van a '}
                   {selectedParticipants
                     .slice(0, remainder)

@@ -96,7 +96,7 @@ function OpenRecordSettlementDialog({
       <h2 id="record-settlement-title">Registrar pago</h2>
       <form className="mt-[var(--space-4)] flex flex-col gap-[var(--space-3)]" noValidate onSubmit={handleSubmit}>
         <div className="flex flex-col gap-[var(--space-1)] rounded-[var(--radius-sm)] bg-[var(--accent-bg)] p-[var(--space-3)] text-[var(--text-h)]" aria-live="polite">
-          <p className="m-0">
+          <p className="m-0 break-words">
             {transfer.debtorName} paga a {transfer.creditorName}:{' '}
             <strong>{formatSoles(transfer.amountCents)}</strong>
           </p>
@@ -111,7 +111,7 @@ function OpenRecordSettlementDialog({
             accept="image/*"
             aria-invalid={showFileError}
             aria-describedby={showFileError ? 'settlement-receipt-error' : undefined}
-            className="min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-h)]"
+            className="min-h-11 min-w-0 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-h)]"
             disabled={saving}
             onChange={handleFileChange}
             type="file"
@@ -127,11 +127,11 @@ function OpenRecordSettlementDialog({
           <div className="flex flex-col gap-[var(--space-2)]">
             <img
               alt={`Comprobante seleccionado: ${imageFile.name}`}
-              className="max-h-48 w-auto rounded-[var(--radius-sm)] border border-[var(--border)] object-contain"
+              className="max-h-48 max-w-full w-auto rounded-[var(--radius-sm)] border border-[var(--border)] object-contain"
               src={previewUrl}
             />
             <p className="m-0 flex flex-wrap items-center gap-[var(--space-2)] text-[var(--text-h)]">
-              <span>{imageFile.name}</span>
+              <span className="min-w-0 break-all">{imageFile.name}</span>
               <button
                 className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-3)] font-bold text-[var(--text-h)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={saving}
