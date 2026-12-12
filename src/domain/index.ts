@@ -1,5 +1,6 @@
 export type {
   ParticipantBalance,
+  ParticipantBalanceView,
   ExpenseItemData,
   ExpenseParticipant,
   AddExpenseInput,

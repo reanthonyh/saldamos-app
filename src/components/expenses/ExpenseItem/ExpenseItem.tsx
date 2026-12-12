@@ -33,7 +33,10 @@ function ExpenseItem({ expense, onDelete }: ExpenseItemProps) {
       <div className="min-w-0 flex-[1_1_auto] text-left">
         <h3 className="m-0 break-words">{expense.description}</h3>
         <p className="mt-[var(--space-1)] mb-0 break-words">
-          Pagó {expense.payerName} · dividido entre {expense.participantCount}
+          Pagó {expense.payerName} ·
+          {expense.participantNames?.length
+            ? `dividido entre ${expense.participantNames.join(', ')}`
+            : `dividido entre ${expense.participantCount}`}
         </p>
         {deleteFailed && (
           <p className="mt-[var(--space-1)] mb-0 break-words text-[var(--danger)]" role="alert">

@@ -19,6 +19,7 @@ import { BalanceController } from '../domain/controllers/balance-controller'
 import { SettlementController } from '../domain/controllers/settlement-controller'
 import { SupabaseEdgeFunctionClient, SupabaseError } from '../domain/controllers/supabase-client'
 import { supabaseConfig } from '../domain/config/supabase'
+import { computeParticipantBalanceViews } from '../domain/utils/participant-balance'
 
 interface GroupPageProps {
   code: string
@@ -47,6 +48,7 @@ export default function GroupPage({ code, navigate }: GroupPageProps) {
   const [settlements, setSettlements] = useState<SettlementTransfer[]>([])
   const [settlementsState, setSettlementsState] = useState<LoadState>('loading')
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [participantsPanelOpen, setParticipantsPanelOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string>()
   const [settlementTransfer, setSettlementTransfer] = useState<SettlementTransfer | null>(null)
@@ -148,6 +150,17 @@ export default function GroupPage({ code, navigate }: GroupPageProps) {
       active = false
     }
   }, [code])
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setParticipantsPanelOpen(false)
+    }
+
+    if (participantsPanelOpen) {
+      window.addEventListener('keydown', handleKeyDown)
+      return () => window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [participantsPanelOpen])
 
   const handleSaveExpense = useCallback(
     async (input: AddExpenseInput) => {
@@ -280,6 +293,14 @@ export default function GroupPage({ code, navigate }: GroupPageProps) {
         onTabChange={setActiveTab}
       />
 
+      <button
+        className="min-h-11 self-start rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-4)] text-[var(--text-h)] hover:border-[var(--accent-border)]"
+        onClick={() => setParticipantsPanelOpen(true)}
+        type="button"
+      >
+        Participantes
+      </button>
+
       <div
         aria-labelledby={`group-tab-${activeTab}`}
         id="group-tab-panel"
@@ -304,7 +325,7 @@ export default function GroupPage({ code, navigate }: GroupPageProps) {
 
         {activeTab === 'balances' && (
           <BalanceSummary
-            balances={balances}
+            balances={computeParticipantBalanceViews(balances, settlements)}
             onRetry={() => {
               setBalancesState('loading')
               void loadBalances()
@@ -353,6 +374,42 @@ export default function GroupPage({ code, navigate }: GroupPageProps) {
         serverError={settlementSaveError}
         transfer={settlementTransfer}
       />
+
+      {participantsPanelOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-[20] bg-[var(--overlay)]"
+            onClick={() => setParticipantsPanelOpen(false)}
+            aria-hidden="true"
+          />
+          <aside
+            className="fixed right-0 top-0 bottom-0 z-[30] w-[min(100%,28rem)] border-l border-[var(--border)] bg-[var(--surface)] p-[var(--space-6)] shadow-[var(--shadow)]"
+            role="region"
+            aria-labelledby="group-participants-title"
+          >
+            <h2 id="group-participants-title" className="mt-0 mb-[var(--space-4)] text-[var(--text-h)]">
+              Participantes
+            </h2>
+            <ul className="mt-[var(--space-4)] flex list-none flex-col gap-[var(--space-2)] p-0">
+              {group.participants.map((participant) => (
+                <li
+                  key={participant.id}
+                  className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-[var(--space-3)]"
+                >
+                  <p className="m-0 text-[var(--text-h)]">{participant.name}</p>
+                </li>
+              ))}
+            </ul>
+            <button
+              className="mt-[var(--space-5)] min-h-11 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-4)] text-[var(--text-h)] hover:border-[var(--accent-border)]"
+              onClick={() => setParticipantsPanelOpen(false)}
+              type="button"
+            >
+              Cerrar
+            </button>
+          </aside>
+        </>
+      )}
     </section>
   )
 }

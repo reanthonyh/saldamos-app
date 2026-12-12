@@ -17,6 +17,7 @@ const expense: ExpenseItemData = {
   payerName: 'Ana',
   amountCents: 5000,
   participantCount: 2,
+  participantNames: ['Ana', 'Beto'],
   createdByName: 'Ana',
   createdAt: '2026-01-01T00:00:00Z',
 }

@@ -1,4 +1,7 @@
-export type { ParticipantBalance } from './participant-balance'
+export type {
+  ParticipantBalance,
+  ParticipantBalanceView,
+} from './participant-balance'
 export type { ExpenseItemData } from './expense'
 export type { ExpenseParticipant, AddExpenseInput } from './expense-input'
 export type {

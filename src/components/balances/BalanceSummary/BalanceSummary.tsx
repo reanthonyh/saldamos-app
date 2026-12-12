@@ -1,17 +1,21 @@
-import type { ParticipantBalance } from '../../../domain/models'
+import type { ParticipantBalanceView } from '../../../domain/models'
 import { formatSoles } from '../../../domain/utils/format-soles'
 
-export type { ParticipantBalance } from '../../../domain/models'
+export type { ParticipantBalanceView } from '../../../domain/models'
 
 interface BalanceSummaryProps {
-  balances: ParticipantBalance[]
+  balances: ParticipantBalanceView[]
   state: 'loading' | 'error' | 'ready'
   onRetry: () => void
 }
 
 function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {
-  const totalBalanceCents = balances.reduce(
+  const totalNetCents = balances.reduce(
     (total, balance) => total + balance.amountPaidCents - balance.amountConsumedCents,
+    0,
+  )
+  const totalOutstandingCents = balances.reduce(
+    (total, balance) => total + balance.outstandingCents,
     0,
   )
 
@@ -28,11 +32,11 @@ function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {
     )
   }
 
-  if (state === 'error' || totalBalanceCents !== 0) {
+  if (state === 'error' || totalNetCents !== 0) {
     return (
       <section className="@container p-[clamp(var(--space-4),4vw,var(--space-6))]" aria-labelledby="balance-summary-title">
         <h2 id="balance-summary-title">Saldos</h2>
-        <div className="mt-[var(--space-4)] flex flex-col items-start gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]" role="alert">
+        <div className="mt-[var(--space-4)] flex flex-col items-start gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-[var(--space-4)]" role="alert">
           <p className="m-0">No se pudieron calcular los saldos.</p>
           <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-[var(--space-4)] font-bold text-[var(--bg)] hover:shadow-[var(--shadow)]" onClick={onRetry} type="button">
             Reintentar
@@ -47,12 +51,11 @@ function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {
       <h2 id="balance-summary-title">Saldos</h2>
       <ul className="mt-[var(--space-4)] flex list-none flex-col gap-[var(--space-3)] p-0">
         {balances.map((balance) => {
-          const netCents = balance.amountPaidCents - balance.amountConsumedCents
           const status =
-            netCents < 0
-              ? `Debe ${formatSoles(netCents)}`
-              : netCents > 0
-                ? `Le deben ${formatSoles(netCents)}`
+            balance.outstandingCents < 0
+              ? `Debe ${formatSoles(balance.outstandingCents)}`
+              : balance.outstandingCents > 0
+                ? `Le deben ${formatSoles(balance.outstandingCents)}`
                 : 'Está al día'
 
           return (
@@ -75,7 +78,7 @@ function BalanceSummary({ balances, state, onRetry }: BalanceSummaryProps) {
       </ul>
       <footer className="mt-[var(--space-4)] flex justify-between gap-[var(--space-3)] border-t border-[var(--border)] p-[var(--space-4)] text-[var(--text-h)]">
         <span>Total</span>
-        <strong>S/ 0.00</strong>
+        <strong>{formatSoles(totalOutstandingCents)}</strong>
       </footer>
     </section>
   )
