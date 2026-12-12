@@ -87,6 +87,21 @@ describe('SupabaseEdgeFunctionClient', () => {
     expect(fetchMock.mock.calls[0][1]?.method).toBe('DELETE')
   })
 
+  it('merges per-request headers (x-group-code) without dropping the auth headers', async () => {
+    const client = new SupabaseEdgeFunctionClient({ baseUrl: 'https://proj.supabase.co/functions/v1', anonKey: ANON_KEY })
+    fetchMock.mockResolvedValueOnce(jsonResponse({ ok: true }))
+
+    await client.get('/balances?groupCode=ABC', { headers: { 'x-group-code': 'ABC' } })
+
+    const [, init] = fetchMock.mock.calls[0]
+    expect(init?.headers).toMatchObject({
+      Authorization: `Bearer ${ANON_KEY}`,
+      apikey: ANON_KEY,
+      'Content-Type': 'application/json',
+      'x-group-code': 'ABC',
+    })
+  })
+
   it('throws SupabaseError with status and body on non-ok responses', async () => {
     const client = new SupabaseEdgeFunctionClient({ baseUrl: 'https://proj.supabase.co/functions/v1', anonKey: ANON_KEY })
     fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'not found' }, 404))

@@ -17,9 +17,12 @@ const expense: ExpenseItemData = {
   payerName: 'Ana',
   amountCents: 5000,
   participantCount: 2,
+  participantNames: ['Ana', 'Beto'],
   createdByName: 'Ana',
   createdAt: '2026-01-01T00:00:00Z',
 }
+
+const groupHeaders = (groupCode: string) => ({ headers: { 'x-group-code': groupCode } })
 
 describe('ExpenseController', () => {
   let client: SupabaseEdgeFunctionClient
@@ -40,17 +43,17 @@ describe('ExpenseController', () => {
     vi.restoreAllMocks()
   })
 
-  it('listExpenses calls GET with the encoded groupCode', async () => {
+  it('listExpenses calls GET with the encoded groupCode and the x-group-code header', async () => {
     getMock.mockResolvedValue([expense])
 
     const result = await controller.listExpenses('GRP 1')
 
     expect(getMock).toHaveBeenCalledTimes(1)
-    expect(getMock).toHaveBeenCalledWith('/expenses?groupCode=GRP%201')
+    expect(getMock).toHaveBeenCalledWith('/expenses?groupCode=GRP%201', groupHeaders('GRP 1'))
     expect(result).toEqual([expense])
   })
 
-  it('addExpense POSTs the expense fields and returns response.expense', async () => {
+  it('addExpense POSTs the expense fields with integer cents and the x-group-code header', async () => {
     const input: AddExpenseInput = {
       description: 'Cena',
       amountCents: 5000,
@@ -59,23 +62,27 @@ describe('ExpenseController', () => {
     }
     postMock.mockResolvedValue({ expense })
 
-    const result = await controller.addExpense(input)
+    const result = await controller.addExpense(input, 'GRP1')
 
     expect(postMock).toHaveBeenCalledTimes(1)
-    expect(postMock).toHaveBeenCalledWith('/expenses', {
-      description: 'Cena',
-      amountCents: 5000,
-      payerId: 'u1',
-      splitParticipantIds: ['u1', 'u2'],
-    })
+    expect(postMock).toHaveBeenCalledWith(
+      '/expenses',
+      {
+        description: 'Cena',
+        amountCents: 5000,
+        payerId: 'u1',
+        splitParticipantIds: ['u1', 'u2'],
+      },
+      groupHeaders('GRP1'),
+    )
     expect(result).toEqual(expense)
   })
 
-  it('deleteExpense calls DELETE with the encoded expense id', async () => {
+  it('deleteExpense calls DELETE with the encoded expense id and the x-group-code header', async () => {
     deleteMock.mockResolvedValue(undefined)
 
-    await controller.deleteExpense('e-1')
+    await controller.deleteExpense('e-1', 'GRP1')
 
-    expect(deleteMock).toHaveBeenCalledWith('/expenses/e-1')
+    expect(deleteMock).toHaveBeenCalledWith('/expenses/e-1', groupHeaders('GRP1'))
   })
 })

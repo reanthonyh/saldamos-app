@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
-import Inicio from './screens/Inicio/Inicio'
+import HomePage from './pages/HomePage'
+import GroupPage from './pages/GroupPage'
 import GroupNotFound from './components/groups/GroupNotFound/GroupNotFound'
 
-type Route = {
-  path: string
-  element: React.ComponentType<{ navigate: (to: string) => void }>
-}
+const GROUP_ROUTE = /^\/g\/([^/]+)\/?$/
 
-const routes: Route[] = [
-  { path: '/', element: Inicio },
-]
-
-function findRoute(pathname: string) {
-  return routes.find((route) => route.path === pathname)
+function decodeGroupCode(pathname: string): string | null {
+  const match = GROUP_ROUTE.exec(pathname)
+  if (!match) return null
+  try {
+    return decodeURIComponent(match[1])
+  } catch {
+    return null
+  }
 }
 
 export default function Router() {
@@ -24,17 +24,19 @@ export default function Router() {
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
-  const navigate = useCallback(
-    (to: string) => {
-      window.history.pushState({}, '', to)
-      setPathname(to)
-    },
-    [],
-  )
+  const navigate = useCallback((to: string) => {
+    window.history.pushState({}, '', to)
+    setPathname(to)
+  }, [])
 
-  const route = findRoute(pathname)
-  if (!route) {
-    return <GroupNotFound />
+  if (pathname === '/' || pathname === '') {
+    return <HomePage navigate={navigate} />
   }
-  return <route.element navigate={navigate} />
+
+  const groupCode = decodeGroupCode(pathname)
+  if (groupCode) {
+    return <GroupPage code={groupCode} key={groupCode} navigate={navigate} />
+  }
+
+  return <GroupNotFound />
 }

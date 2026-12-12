@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import './HomeScreen.css'
 import type { RecentGroup, CreateGroupInput } from '../../../domain/models'
 
 export type { RecentGroup, CreateGroupInput } from '../../../domain/models'
@@ -13,6 +12,8 @@ interface HomeScreenProps {
   onCreateGroup: (input: CreateGroupInput) => void
   onJoinGroup: (code: string) => void
   onOpenRecentGroup: (code: string) => void
+  onClearCreateError?: () => void
+  onClearJoinError?: () => void
 }
 
 function HomeScreen({
@@ -24,6 +25,8 @@ function HomeScreen({
   onCreateGroup,
   onJoinGroup,
   onOpenRecentGroup,
+  onClearCreateError,
+  onClearJoinError,
 }: HomeScreenProps) {
   const [groupName, setGroupName] = useState('')
   const [participants, setParticipants] = useState(['', ''])
@@ -36,6 +39,10 @@ function HomeScreen({
   const participantError =
     cleanedParticipants.length < 2 && (createAttempted || cleanedParticipants.length > 0)
   const codeError = !groupCode.trim() && (joinAttempted || groupCode.length > 0)
+  const joinDescribedBy =
+    [codeError ? 'join-code-error' : null, joinError ? 'join-server-error' : null]
+      .filter((id): id is string => id !== null)
+      .join(' ') || undefined
 
   function updateParticipant(index: number, name: string) {
     setParticipants((current) =>
@@ -47,65 +54,79 @@ function HomeScreen({
 
   function handleCreateGroup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (creating) return
+
     setCreateAttempted(true)
-    if (!groupName.trim() || cleanedParticipants.length < 2 || creating) return
+    onClearCreateError?.()
+    if (!groupName.trim() || cleanedParticipants.length < 2) return
 
     onCreateGroup({ name: groupName.trim(), participants: cleanedParticipants })
   }
 
   function handleJoinGroup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (joining) return
+
     setJoinAttempted(true)
-    if (!groupCode.trim() || joining) return
+    onClearJoinError?.()
+    if (!groupCode.trim()) return
 
     onJoinGroup(groupCode.trim())
   }
 
   return (
-    <main className="home-screen">
-      <header className="home-screen__intro">
+    <main className="mx-auto w-full max-w-[72rem] @container p-[clamp(var(--space-4),5vw,var(--space-7))]">
+      <header className="mb-[var(--space-6)] text-center">
         <h1>Saldamos</h1>
       </header>
 
-      <div className="home-screen__forms">
-        <section className="home-screen__card" aria-labelledby="create-group-title">
+      <div className="flex flex-wrap gap-[var(--space-4)] @[48rem]:gap-[var(--space-5)]">
+        <section className="min-w-0 flex-[1_1_20rem] rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-[clamp(var(--space-4),3cqi,var(--space-6))]" aria-labelledby="create-group-title">
           <h2 id="create-group-title">Crear grupo</h2>
-          <form className="home-screen__form" onSubmit={handleCreateGroup} noValidate>
-            <label className="home-screen__field">
+          <form className="mt-[var(--space-4)] flex flex-col gap-[var(--space-3)]" onSubmit={handleCreateGroup} noValidate>
+            <label className="flex flex-col gap-[var(--space-1)] font-semibold text-[var(--text-h)]">
               <span>Nombre del grupo</span>
               <input
                 autoComplete="off"
                 value={groupName}
                 onChange={(event) => setGroupName(event.target.value)}
+                className="min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-h)]"
                 aria-invalid={nameError}
-                aria-describedby={nameError ? 'create-name-error' : undefined}
+                aria-describedby={
+                  [nameError ? 'create-name-error' : null, createError ? 'create-server-error' : null]
+                    .filter((id): id is string => id !== null)
+                    .join(' ') || undefined
+                }
               />
             </label>
             {nameError && (
-              <p className="home-screen__error" id="create-name-error" role="alert">
+              <p className="m-0 text-[var(--danger)]" id="create-name-error" role="alert">
                 Ponle un nombre al grupo.
               </p>
             )}
 
-            <fieldset className="home-screen__participants">
-              <legend>Participantes</legend>
+            <fieldset className="flex min-w-0 flex-col gap-[var(--space-3)] border-0 p-0">
+              <legend className="mb-[var(--space-2)] font-bold text-[var(--text-h)]">Participantes</legend>
               {participants.map((participant, index) => (
-                <label className="home-screen__field" key={index}>
+                <label className="flex flex-col gap-[var(--space-1)] font-semibold text-[var(--text-h)]" key={index}>
                   <span>Participante {index + 1}</span>
                   <input
                     autoComplete="off"
+                    className="min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-h)]"
                     value={participant}
                     onChange={(event) => updateParticipant(index, event.target.value)}
+                    aria-invalid={participantError}
+                    aria-describedby={participantError ? 'create-participants-error' : undefined}
                   />
                 </label>
               ))}
               {participantError && (
-                <p className="home-screen__error" role="alert">
+                <p className="m-0 text-[var(--danger)]" id="create-participants-error" role="alert">
                   Agrega al menos dos participantes.
                 </p>
               )}
               <button
-                className="home-screen__secondary-button"
+                className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent-bg)] px-[var(--space-4)] py-[var(--space-2)] font-bold text-[var(--text-h)] transition-[background-color,border-color] duration-150 hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60"
                 type="button"
                 onClick={() => setParticipants((current) => [...current, ''])}
               >
@@ -114,40 +135,41 @@ function HomeScreen({
             </fieldset>
 
             {createError && (
-              <p className="home-screen__error" role="alert">
+              <p className="m-0 text-[var(--danger)]" id="create-server-error" role="alert">
                 {createError}
               </p>
             )}
-            <button className="home-screen__primary-button" type="submit" disabled={creating}>
+            <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-[var(--space-4)] py-[var(--space-2)] font-bold text-[var(--bg)] transition-[background-color,border-color] duration-150 hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={creating} aria-busy={creating}>
               {creating ? 'Creando…' : 'Crear grupo'}
             </button>
           </form>
         </section>
 
-        <section className="home-screen__card" aria-labelledby="join-group-title">
+        <section className="min-w-0 flex-[1_1_20rem] rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-[clamp(var(--space-4),3cqi,var(--space-6))]" aria-labelledby="join-group-title">
           <h2 id="join-group-title">Entrar a un grupo</h2>
-          <form className="home-screen__form" onSubmit={handleJoinGroup} noValidate>
-            <label className="home-screen__field">
+          <form className="mt-[var(--space-4)] flex flex-col gap-[var(--space-3)]" onSubmit={handleJoinGroup} noValidate>
+            <label className="flex flex-col gap-[var(--space-1)] font-semibold text-[var(--text-h)]">
               <span>Código del grupo</span>
               <input
                 autoComplete="off"
                 value={groupCode}
                 onChange={(event) => setGroupCode(event.target.value)}
+                className="min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-h)]"
                 aria-invalid={codeError}
-                aria-describedby={codeError ? 'join-code-error' : undefined}
+                aria-describedby={joinDescribedBy}
               />
             </label>
             {codeError && (
-              <p className="home-screen__error" id="join-code-error" role="alert">
+              <p className="m-0 text-[var(--danger)]" id="join-code-error" role="alert">
                 Escribe el código del grupo.
               </p>
             )}
             {joinError && (
-              <p className="home-screen__error" role="alert">
+              <p className="m-0 text-[var(--danger)]" id="join-server-error" role="alert">
                 {joinError}
               </p>
             )}
-            <button className="home-screen__primary-button" type="submit" disabled={joining}>
+            <button className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-[var(--space-4)] py-[var(--space-2)] font-bold text-[var(--bg)] transition-[background-color,border-color] duration-150 hover:border-[var(--accent-border)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={joining} aria-busy={joining}>
               Entrar
             </button>
           </form>
@@ -155,18 +177,20 @@ function HomeScreen({
       </div>
 
       {recentGroups.length > 0 && (
-        <section className="home-screen__recent" aria-labelledby="recent-groups-title">
+        <section className="mt-[var(--space-5)] min-w-0 flex-[1_1_20rem] rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-[clamp(var(--space-4),3cqi,var(--space-6))]" aria-labelledby="recent-groups-title">
           <h2 id="recent-groups-title">Grupos recientes</h2>
-          <ul className="home-screen__recent-list">
+          <ul className="mt-[var(--space-4)] max-h-80 overflow-y-auto overscroll-contain flex list-none flex-col gap-[var(--space-2)] p-0">
             {recentGroups.map((group) => (
-              <li key={group.code}>
+              <li className="flex min-w-0 items-center gap-[var(--space-2)]" key={group.code}>
                 <button
                   type="button"
-                  className="home-screen__recent-link"
+                  className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-[var(--space-3)] py-[var(--space-2)] text-start text-[var(--text-h)] hover:border-[var(--accent-border)]"
                   onClick={() => onOpenRecentGroup(group.code)}
                 >
-                  <span>{group.name}</span>
-                  <span className="home-screen__recent-code">{group.code}</span>
+                  <span className="min-w-0 flex-1 break-words">{group.name}</span>
+                  <span className="min-w-0 max-w-[55%] break-all text-right font-[family-name:var(--mono)] text-[var(--text)]">
+                    {group.code}
+                  </span>
                 </button>
               </li>
             ))}

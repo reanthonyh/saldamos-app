@@ -12,12 +12,27 @@ export class SupabaseError extends Error {
   }
 }
 
+export interface RequestOptions {
+  headers?: Record<string, string>
+}
+
+/**
+ * Header contract shared by the Edge Functions that touch group data: every
+ * expense write and every read scoped to a group must identify the group in
+ * `x-group-code`. Centralised here so no screen has to remember it.
+ */
+export function groupCodeHeaders(groupCode: string): RequestOptions {
+  return { headers: { 'x-group-code': groupCode } }
+}
+
 export class SupabaseEdgeFunctionClient {
   private readonly baseUrl: string
+  private readonly anonKey: string
   private readonly headers: HeadersInit
 
   constructor(config: SupabaseConfig) {
     this.baseUrl = config.baseUrl.replace(/\/$/, '')
+    this.anonKey = config.anonKey
     this.headers = {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${config.anonKey}`,
@@ -67,18 +82,66 @@ export class SupabaseEdgeFunctionClient {
     return body as T
   }
 
-  async get<T>(path: string): Promise<T> {
-    return this.request<T>(path, { method: 'GET' })
+  async get<T>(path: string, options?: RequestOptions): Promise<T> {
+    return this.request<T>(path, { method: 'GET', headers: options?.headers })
   }
 
-  async post<T>(path: string, body: unknown): Promise<T> {
+  async post<T>(path: string, body: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>(path, {
       method: 'POST',
       body: JSON.stringify(body),
+      headers: options?.headers,
     })
   }
 
-  async delete(path: string): Promise<void> {
-    await this.request<void>(path, { method: 'DELETE' })
+  async patch<T>(path: string, body: unknown, options?: RequestOptions): Promise<T> {
+    return this.request<T>(path, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+      headers: options?.headers,
+    })
+  }
+
+  /**
+   * Uploads a file directly to a Supabase Storage bucket through the Storage
+   * REST API and resolves to its public URL. The settlements Edge Function
+   * only accepts that URL (`imageUrl`); it cannot receive file bytes. The
+   * project origin is derived from the Edge Functions base URL, which lives
+   * on the same host (`https://<ref>.supabase.co/functions/v1`).
+   */
+  async uploadObject(bucket: string, objectPath: string, file: File): Promise<string> {
+    const origin = new URL(this.baseUrl).origin
+    const encodedPath = objectPath.split('/').map(encodeURIComponent).join('/')
+    const url = `${origin}/storage/v1/object/${encodeURIComponent(bucket)}/${encodedPath}`
+    console.log(`[Supabase] POST storage/${bucket}/${objectPath}`)
+
+    const response = await fetch(url, {
+      method: 'POST',
+      body: file,
+      headers: {
+        Authorization: `Bearer ${this.anonKey}`,
+        apikey: this.anonKey,
+        'Content-Type': file.type || 'application/octet-stream',
+        'x-upsert': 'false',
+      },
+    })
+
+    console.log(`[Supabase] POST storage/${bucket}/${objectPath} -> ${response.status} ${response.statusText}`)
+
+    if (!response.ok) {
+      const body = (await response.text().catch(() => '')) ?? ''
+      console.error(`[Supabase] POST storage/${bucket}/${objectPath} ERROR ${response.status}: ${body}`)
+      throw new SupabaseError(
+        `Storage upload ${bucket}/${objectPath} failed with status ${response.status}`,
+        response.status,
+        body,
+      )
+    }
+
+    return `${origin}/storage/v1/object/public/${encodeURIComponent(bucket)}/${encodedPath}`
+  }
+
+  async delete(path: string, options?: RequestOptions): Promise<void> {
+    await this.request<void>(path, { method: 'DELETE', headers: options?.headers })
   }
 }
