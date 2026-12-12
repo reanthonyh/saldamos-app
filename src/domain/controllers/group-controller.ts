@@ -1,5 +1,5 @@
 import type { CreateGroupInput, Group, GroupDetails, RecentGroup } from '../models'
-import type { SupabaseEdgeFunctionClient } from './supabase-client'
+import { groupCodeHeaders, type SupabaseEdgeFunctionClient } from './supabase-client'
 
 const GROUPS_PATH = '/groups'
 
