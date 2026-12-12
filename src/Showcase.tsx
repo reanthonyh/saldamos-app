@@ -66,8 +66,28 @@ const balances = [
 ]
 
 const transfers = [
-  { id: 'transfer-diego', debtorName: 'Diego', creditorName: 'Camila', amountCents: 8000 },
-  { id: 'transfer-lucia', debtorName: 'Lucía', creditorName: 'Camila', amountCents: 4000 },
+  {
+    id: 'transfer-diego',
+    debtorName: 'Diego',
+    creditorName: 'Camila',
+    amountCents: 8000,
+    fromParticipantId: 'diego',
+    toParticipantId: 'camila',
+    settlementId: null,
+    status: 'OWE' as const,
+    imageUrl: null,
+  },
+  {
+    id: 'transfer-lucia',
+    debtorName: 'Lucía',
+    creditorName: 'Camila',
+    amountCents: 4000,
+    fromParticipantId: 'lucia',
+    toParticipantId: 'camila',
+    settlementId: 'settlement-lucia',
+    status: 'PAID' as const,
+    imageUrl: null,
+  },
 ]
 
 function Showcase() {

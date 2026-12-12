@@ -28,16 +28,17 @@ src/
       GroupHeader/
     settlements/
       SettlementList/
+      RecordSettlementDialog/
   domain/               # Clean Architecture domain layer
     config/
       supabase.ts           # SupabaseConfig + supabaseConfig (reads VITE_* env vars)
       supabase-types.ts     # SupabaseConfig interface
     controllers/
-      supabase-client.ts    # SupabaseEdgeFunctionClient (fetch wrapper, GET/POST/DELETE)
+      supabase-client.ts    # SupabaseEdgeFunctionClient (fetch wrapper, GET/POST/PATCH/DELETE, Storage upload)
       group-controller.ts   # GroupController (createGroup, listRecentGroups, joinGroup)
       expense-controller.ts # ExpenseController (listExpenses, addExpense, deleteExpense)
       balance-controller.ts # BalanceController (calculateBalances)
-      settlement-controller.ts # SettlementController (calculateSettlements)
+      settlement-controller.ts # SettlementController (calculateSettlements, createSettlement, updateSettlement, uploadReceipt, recordSettlementPayment)
       index.ts              # barrel exports
     models/               # domain models (types only)
     utils/                # shared utilities (formatSoles)
@@ -45,6 +46,7 @@ src/
     index.ts              # barrel exports
   screens/
     Inicio/               # Home screen: connects controllers to UI
+    Grupo/                # Group screen (/g/:code): Expenses, Balances, Settle tabs (incl. record-payment dialog wiring)
   router.tsx
 ```
 
@@ -64,7 +66,7 @@ These are read by `src/domain/config/supabase.ts` and injected into every Edge F
 **Before building any new Edge Function or controller, follow the Edge Functions Communication Playbook in this file** — it documents the response contract, the mandatory CORS pattern (every response must carry CORS headers, not just the preflight) and empty-body 2xx handling learned from the group-creation "Failed to fetch" incident.
 
 1. **Config** — `src/domain/config/supabase.ts` exports `supabaseConfig` (baseUrl + anonKey) from `VITE_*` env vars.
-2. **Client** — `SupabaseEdgeFunctionClient` wraps `fetch` with auth headers, typed GET/POST/DELETE, throws `SupabaseError` on non-ok responses.
+2. **Client** — `SupabaseEdgeFunctionClient` wraps `fetch` with auth headers, typed GET/POST/PATCH/DELETE, throws `SupabaseError` on non-ok responses. It also exposes `uploadObject(bucket, objectPath, file)` for direct Supabase Storage uploads (settlement receipts — see "Settlement receipts" in the playbook below), because the JSON client cannot send file bytes.
 3. **Controllers** — one controller per domain (groups, expenses, balances, settlements), each instantiated with the client and exposing typed methods that call Edge Functions at fixed paths.
 4. **UI wiring** — screens instantiate the client + controller and replace localStorage logic with controller calls. On success, navigate to the result; on error, set an error state shown by the component.
 5. **Edge Function paths expected by controllers:**
@@ -76,7 +78,10 @@ These are read by `src/domain/config/supabase.ts` and injected into every Edge F
    - `POST /functions/v1/expenses` → `{ expense }`
    - `DELETE /functions/v1/expenses/{id}` → 204
    - `GET /functions/v1/balances?groupCode=` → `ParticipantBalance[]`
-   - `GET /functions/v1/settlements?groupCode=` → `SettlementTransfer[]`
+   - `GET /functions/v1/settlements?groupCode=` → `SettlementTransfer[]` (includes `fromParticipantId`, `toParticipantId`, `settlementId`, `status`, `imageUrl`)
+   - `POST /functions/v1/settlements` → `{ settlement }` (201)
+   - `PATCH /functions/v1/settlements/{id}` → `{ settlement }` (200)
+   - `POST /storage/v1/object/settlement-receipts/{path}` → public receipt URL (direct browser → Storage, not an Edge Function; see playbook)
 
 ## Component conventions (learned)
 
@@ -102,7 +107,10 @@ Console logs are added at all three layers of the Edge Function communication pa
 - `[Supabase] <METHOD> <path> -> <status>` — every request/response (client layer)
 - `[Supabase] <METHOD> <path> ERROR <status>: <body>` — failed responses (client layer)
 - `[GroupController] <method> <params>` / `OK <result>` — controller entry/exit
+- `[SettlementController] createSettlement|updateSettlement|uploadReceipt ...` — settlement writes and receipt uploads (object path and public URL logged, never the file content or the anon key)
+- `[Supabase] POST storage/<bucket>/<path> -> <status>` — Storage receipt upload (client layer)
 - `[Inicio] handleCreateGroup|handleJoinGroup start|success|error` — UI layer
+- `[Grupo] handleRecordSettlementPayment error` — record-payment failures (UI layer)
 
 The anon key is never logged.
 
@@ -128,7 +136,7 @@ The anon key is never logged.
 2. Record an expense with a description, amount, payer, and equal split.
 3. List and delete expenses.
 4. Show each participant's balance (paid minus consumed).
-5. Show a settlement transfer plan.
+5. Show a settlement transfer plan and record payments against it, optionally attaching a receipt image.
 
 ### Excluded from the MVP
 
@@ -146,7 +154,7 @@ Custom split amounts, expense editing, multiple currencies, user accounts, expor
 
 - The frontend is React + Vite + TypeScript.
 - The backend uses Supabase PostgreSQL and Edge Functions for financial and group operations.
-- **Current implementation contract:** frontend reads and writes go through the `SupabaseEdgeFunctionClient` and domain controllers. Do not add direct `supabase-js` data access. A source planning document proposed direct reads, but that proposal is superseded by this current Edge Function-only contract.
+- **Current implementation contract:** frontend reads and writes go through the `SupabaseEdgeFunctionClient` and domain controllers. Do not add direct `supabase-js` data access. A source planning document proposed direct reads, but that proposal is superseded by this current Edge Function-only contract. **One documented exception:** settlement receipt images are uploaded by the browser directly to the `settlement-receipts` Storage bucket (Storage REST API via `SupabaseEdgeFunctionClient.uploadObject`, anon key) because the settlements Edge Function accepts only a pre-uploaded public `imageUrl` — it cannot receive file bytes. The resulting URL is then persisted through the Edge Function like any other write.
 - Edge Functions validate expense data, calculate shares, balances, and settlement transfers, and centralize write operations.
 - Database access uses RLS. Public access through a group code without login is a known MVP limitation, not authenticated identity.
 
@@ -270,9 +278,36 @@ Show one row per participant with their name, total paid, total consumed/owed, a
 
 Show transfers in natural language, for example `Ana paga a Luis S/ 20.00`. Include the note: `Se muestran como máximo n−1 transferencias, donde n es el número de participantes.`
 
+Each row also shows:
+
+- Explicit status text — `Debe` or `Pagado` (never color alone).
+- When a receipt exists, a `Ver comprobante` link (thumbnail) to its public `imageUrl`, opening in a new tab.
+- A `Registrar pago` action (`Actualizar pago` when already `PAID`), which opens the record-payment dialog for that transfer.
+
 - No transfers: `Todo saldado. Nadie debe nada.`
 - Loading: show two skeleton rows.
 - Error: `No se pudo calcular la liquidación.` with a `Reintentar` action.
+
+### Record settlement payment (dialog)
+
+The dialog opens from a transfer row in the Settle tab without changing the route. The debtor, creditor, and amount are fixed by the selected transfer and shown as a summary — they are **not editable** (see the overlay-matching note in the playbook). It contains:
+
+- Title `Registrar pago`.
+- Summary line, e.g. `Beto paga a Ana: S/ 5.00`, plus `Estado actual: Debe`.
+- `Comprobante (opcional)` file input (`accept="image/*"`), with a thumbnail preview and `Quitar imagen` action once a file is picked.
+- `Cancelar` and `Guardar pago` actions.
+
+Inline validation:
+
+- Non-image file: `El archivo debe ser una imagen.`
+- Image over 5 MB (client-side cap `MAX_RECEIPT_BYTES` in `RecordSettlementDialog`): `La imagen no debe superar los 5 MB.`
+
+The image is optional: saving without one still records the payment. On save, the participants and integer `amountCents` come from the transfer, the status becomes `PAID`, and the flow uploads the receipt first (when picked) and then creates or updates the persisted settlement (see "Settlement receipts" in the playbook).
+
+- Initial state: no file selected, no preview.
+- Saving: the button reads `Guardando…` and is disabled.
+- Server error: shown in the dialog; the selected file and preview are preserved so the user can retry without re-picking it.
+- Success: close the dialog and reload the settlement list (balances are unaffected by settlements).
 
 ## Add expense (dialog)
 
@@ -337,7 +372,8 @@ Only the current group leader may regenerate the group code, delegate leadership
 - Delete must validate group access and remove an expense and its shares within a transaction.
 - Code regeneration must verify the current administrative leader.
 - Leadership delegation must be initiated by the leader and accepted by the selected new leader.
-- Preserve form values when a server operation fails.
+- Record-payment (`settlements` POST/PATCH): the recorded payment uses the suggested transfer's `fromParticipantId`/`toParticipantId`/`amountCents` unchanged and sets `status: 'PAID'`; the receipt image is optional. Persisted settlements do **not** reduce the computed transfers or balances — GET only overlays a saved row onto a computed transfer when `(from, to, amount)` matches exactly, so recording arbitrary amounts would create rows that never appear in the UI. That is why the dialog fixes the transfer's participants and amount.
+- Preserve form values when a server operation fails (including the picked receipt file in the record-payment dialog).
 - Test shared versus administrative permissions, cancellation of deletion, zero and no-participant rejection, balance sum zero after deletion, code rotation, and the `n - 1` settlement bound.
 
 ## Source-document conflict note
@@ -386,6 +422,8 @@ erDiagram
         uuid from_participant_id FK "Payer"
         uuid to_participant_id FK "Recipient"
         int amount_cents "CHECK amount_cents > 0"
+        text status "OWE | PAID, default OWE"
+        text image_url "Public settlement-receipts URL, nullable"
         timestamptz created_at
     }
 
@@ -399,7 +437,7 @@ erDiagram
     participants ||--o{ settlements : receives
 ```
 
-**Schema decision to resolve before writing migrations:** the supplied overview lists four tables (`groups`, `participants`, `expenses`, `expense_shares`), while the ER diagram adds `settlements`. The current frontend calls a settlement-calculation endpoint and does not define a persisted settlement model. Do not assume settlement rows are persisted until the database contract is explicitly confirmed.
+**Schema decision (resolved):** `settlements` is a real, persisted table (see `supabase/migrations/20261212013420_remote_schema.sql`), with `status` (`OWE`/`PAID`, default `OWE`) and nullable `image_url` columns. A row is created the first time a recommended transfer is recorded as paid and updated afterwards; receipt images live in the public `settlement-receipts` Storage bucket (`anon` INSERT + SELECT policies) and `image_url` stores the object's public URL. Frontend models: `SettlementTransfer` (computed transfer overlaid with any persisted row) and `SettlementRecord` (the row returned by POST/PATCH).
 
 # Edge Functions Communication Playbook
 
@@ -426,7 +464,10 @@ The client uses `src/domain/config/supabase.ts` and `src/domain/controllers/supa
 | `POST /functions/v1/expenses` | `{ expense }` |
 | `DELETE /functions/v1/expenses/{id}` | `204` |
 | `GET /functions/v1/balances?groupCode=` | `ParticipantBalance[]` |
-| `GET /functions/v1/settlements?groupCode=` | `SettlementTransfer[]` |
+| `GET /functions/v1/settlements?groupCode=` (or `x-group-code` header) | `SettlementTransfer[]` with `fromParticipantId`, `toParticipantId`, `settlementId` (`null` if never recorded), `status` (`OWE` default, `PAID` once recorded), `imageUrl` (`null` if none) |
+| `POST /functions/v1/settlements` (header `x-group-code`) | `201 { settlement }` — body `{ fromParticipantId, toParticipantId, amountCents, status?, imageUrl? }`; `status` defaults to `OWE`, `imageUrl` must be `null` or a `settlement-receipts` public URL |
+| `PATCH /functions/v1/settlements/{id}` (header `x-group-code`) | `200 { settlement }` — body `{ status?, imageUrl? }`, at least one field required; same `status`/`imageUrl` validation |
+| `POST /storage/v1/object/settlement-receipts/{path}` (direct, not an Edge Function) | public URL `…/storage/v1/object/public/settlement-receipts/{path}` |
 
 For mutating calls, a 2xx response should include the created or updated resource so the frontend can use it, such as `group.code`. A response body `{ error: string }` describes a business-level error and must be surfaced to the UI even if the HTTP status is 2xx. Monetary values are integer cents, never floats.
 
@@ -474,6 +515,40 @@ Current controller behavior:
 - `joinGroup` can reconstruct `{ code, name: code, participants: [] }` because the code is known from user input.
 - `listRecentGroups` defaults an empty response to `[]`.
 - `Inicio.tsx` handles an empty create response by checking `GET /groups/recent` and navigating if it finds the new group; do not report a false failure for a successful empty response.
+
+## Settlement receipts (image upload)
+
+**Important:** the deployed `settlements` Edge Function does **not** receive or process file bytes. It parses JSON only and validates `imageUrl` must be `null` or start with `https://<project-ref>.supabase.co/storage/v1/object/public/settlement-receipts/`. The browser therefore uploads the image **directly to Supabase Storage** and passes the resulting public URL to POST/PATCH. Do not send multipart/form-data to the function expecting it to save the file — it will fail JSON parsing/validation.
+
+Current flow (`SettlementController.recordSettlementPayment`, used from `Grupo.tsx` via `RecordSettlementDialog`):
+
+1. If the user picked a file, upload it first: `POST /storage/v1/object/settlement-receipts/{groupCode}/{uuid}-{sanitizedFileName}` with headers `Authorization: Bearer <anonKey>`, `apikey: <anonKey>`, `Content-Type: <file.type>`, `x-upsert: false`. This goes through `SupabaseEdgeFunctionClient.uploadObject`, which derives the project origin from `VITE_SUPABASE_EDGE_FUNCTIONS_BASE_URL` (same host) — no extra env var and no `supabase-js`. It resolves to the public URL `…/storage/v1/object/public/settlement-receipts/{path}`, which is the only URL shape the function accepts.
+2. Send `PATCH /settlements/{settlementId}` with `{ status: 'PAID', imageUrl }` when the transfer already has a persisted row (`settlementId !== null`), otherwise `POST /settlements` with `{ fromParticipantId, toParticipantId, amountCents, status: 'PAID', imageUrl }`. Both carry the `x-group-code` header; both return `{ settlement }`. Without a file, step 1 is skipped and the write carries no `imageUrl` change (PATCH) or `imageUrl: null` (POST).
+3. Reload settlements with GET. GET computes transfers from expenses/shares and overlays a persisted row only when `(from_participant_id, to_participant_id, amount_cents)` matches the computed transfer exactly — persisted settlements never reduce balances or amounts. Recording an arbitrary amount would save a row that never appears in the list, which is why the dialog fixes the transfer's participants/amount.
+
+Bucket prerequisites (verify in the Supabase Dashboard if uploads fail):
+
+- Bucket `settlement-receipts` exists and is **public** (the `/object/public/` URL must be reachable without auth).
+- Storage RLS policies allow `anon` INSERT and SELECT on `bucket_id = 'settlement-receipts'` (see `supabase/migrations/20261212013420_remote_schema.sql`: `settlement_receipts_insert` / `settlement_receipts_select`). Without INSERT the upload returns 403; without SELECT/public access the returned URL 404s in the UI.
+- Storage API CORS is handled by Supabase itself; no Edge Function CORS change is needed for the upload. PATCH on the Edge Function is already allowed by `supabase/functions/_shared/cors.ts`.
+
+Failure mode to know: upload-then-write is not atomic. If the POST/PATCH fails after a successful upload, the object stays in the bucket unused (orphan) and no settlement row references it. The dialog keeps the picked file selected so retrying re-uploads under a new UUID path rather than reusing the orphaned URL — acceptable for the MVP, but note it when reasoning about storage growth.
+
+Verification:
+
+```sh
+# Upload a receipt directly (expects 200, empty/{Key} body)
+curl -i -X POST '<url>/storage/v1/object/settlement-receipts/TESTGRP/probe.png' \
+  -H "apikey: <anon>" -H "Authorization: Bearer <anon>" \
+  -H "Content-Type: image/png" -H "x-upsert: false" \
+  --data-binary @probe.png
+
+# The returned public URL must be reachable and is the imageUrl to send:
+curl -i '<url>/storage/v1/object/public/settlement-receipts/TESTGRP/probe.png' \
+  -H "apikey: <anon>"
+```
+
+Then record a payment in the app (Liquidar tab → `Registrar pago`) and confirm in DevTools Console: `[Supabase] POST storage/settlement-receipts/... -> 200`, `[SettlementController] uploadReceipt OK`, followed by a 201/200 on `/settlements`, and the row showing `Pagado` with the receipt thumbnail.
 
 ## Deployment and verification
 

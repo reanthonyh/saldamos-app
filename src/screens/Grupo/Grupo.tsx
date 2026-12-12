@@ -5,6 +5,7 @@ import ExpenseList from '../../components/expenses/ExpenseList/ExpenseList'
 import AddExpenseDialog from '../../components/expenses/AddExpenseDialog/AddExpenseDialog'
 import BalanceSummary from '../../components/balances/BalanceSummary/BalanceSummary'
 import SettlementList from '../../components/settlements/SettlementList/SettlementList'
+import RecordSettlementDialog from '../../components/settlements/RecordSettlementDialog/RecordSettlementDialog'
 import type {
   AddExpenseInput,
   ExpenseItemData,
@@ -50,6 +51,9 @@ export default function Grupo({ code, navigate }: GrupoProps) {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | undefined>()
+  const [settlementTransfer, setSettlementTransfer] = useState<SettlementTransfer | null>(null)
+  const [savingSettlement, setSavingSettlement] = useState(false)
+  const [settlementSaveError, setSettlementSaveError] = useState<string | undefined>()
   const [copied, setCopied] = useState(false)
 
   const loadGroup = useCallback(async () => {
@@ -144,6 +148,40 @@ export default function Grupo({ code, navigate }: GrupoProps) {
     [code, saving, loadExpenses, loadBalances, loadSettlements],
   )
 
+  const handleRecordSettlementPayment = useCallback(
+    async (imageFile: File | null) => {
+      if (savingSettlement || !settlementTransfer) return
+      setSavingSettlement(true)
+      setSettlementSaveError(undefined)
+      try {
+        // The controller uploads the receipt (when picked) and then creates
+        // or updates the persisted settlement as PAID with its public URL.
+        await settlementController.recordSettlementPayment(
+          {
+            fromParticipantId: settlementTransfer.fromParticipantId,
+            toParticipantId: settlementTransfer.toParticipantId,
+            amountCents: settlementTransfer.amountCents,
+            settlementId: settlementTransfer.settlementId,
+            imageFile,
+          },
+          code,
+        )
+        setSettlementTransfer(null)
+        await loadSettlements()
+      } catch (error) {
+        console.error('[Grupo] handleRecordSettlementPayment error', error)
+        setSettlementSaveError(
+          error instanceof Error
+            ? error.message
+            : 'No se pudo registrar el pago. Inténtalo de nuevo.',
+        )
+      } finally {
+        setSavingSettlement(false)
+      }
+    },
+    [code, savingSettlement, settlementTransfer, loadSettlements],
+  )
+
   const handleDeleteExpense = useCallback(
     async (expenseId: string) => {
       await expenseController.deleteExpense(expenseId, code)
@@ -230,6 +268,10 @@ export default function Grupo({ code, navigate }: GrupoProps) {
 
         {activeTab === 'settlement' && (
           <SettlementList
+            onRecordPayment={(transfer) => {
+              setSettlementSaveError(undefined)
+              setSettlementTransfer(transfer)
+            }}
             onRetry={() => void loadSettlements()}
             state={settlementsState}
             transfers={settlements}
@@ -248,6 +290,15 @@ export default function Grupo({ code, navigate }: GrupoProps) {
         participants={group.participants}
         saving={saving}
         serverError={saveError}
+      />
+
+      <RecordSettlementDialog
+        onClose={() => setSettlementTransfer(null)}
+        onSave={(imageFile) => void handleRecordSettlementPayment(imageFile)}
+        open={settlementTransfer !== null}
+        saving={savingSettlement}
+        serverError={settlementSaveError}
+        transfer={settlementTransfer}
       />
     </section>
   )
