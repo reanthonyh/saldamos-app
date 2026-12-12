@@ -24,12 +24,14 @@ describe('GroupController', () => {
   let controller: GroupController
   let getMock: ReturnType<typeof vi.fn>
   let postMock: ReturnType<typeof vi.fn>
+  let deleteMock: ReturnType<typeof vi.fn>
 
   beforeEach(() => {
     client = buildClientMock()
     controller = new GroupController(client)
     getMock = vi.mocked(client.get)
     postMock = vi.mocked(client.post)
+    deleteMock = vi.mocked(client.delete)
   })
 
   afterEach(() => {
@@ -58,6 +60,16 @@ describe('GroupController', () => {
     expect(getMock).toHaveBeenCalledTimes(1)
     expect(getMock).toHaveBeenCalledWith('/groups/recent')
     expect(result).toEqual([recent])
+  })
+
+  it('deleteGroup sends the encoded code and x-group-code header', async () => {
+    deleteMock.mockResolvedValue(undefined)
+
+    await controller.deleteGroup('ABC 123')
+
+    expect(deleteMock).toHaveBeenCalledWith('/groups/ABC%20123', {
+      headers: { 'x-group-code': 'ABC 123' },
+    })
   })
 
   it('joinGroup POSTs to /groups/{code}/join with empty body', async () => {

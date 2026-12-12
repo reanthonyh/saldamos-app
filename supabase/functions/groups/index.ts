@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { errorResponse, isPreflight, jsonResponse, preflightResponse, upstreamResponse } from "../_shared/cors.ts";
+import { emptyResponse, errorResponse, isPreflight, jsonResponse, preflightResponse, upstreamResponse } from "../_shared/cors.ts";
 const SUPABASE_URL = "https://ocbxrdybvflwqlgedznq.supabase.co";
 const ANON_KEY = "sb_publishable_WHEa68JuHSkCkyLmzZfUKQ_xlhAGci2";
 async function supabaseFetch(method, path, extraHeaders = {}, body, preferRepresentation = false) {
@@ -114,6 +114,23 @@ serve(async (req)=>{
         return upstreamResponse(res.body, res.status);
       }
       return jsonResponse(parseRows(res.body), 200);
+    }
+    if (req.method === "DELETE" && rest.length === 1 && rest[0] !== "recent") {
+      const code = rest[0];
+      const group = await getGroupByCode(code);
+      if (!group) {
+        return errorResponse("Group not found", 404);
+      }
+      const deleteRes = await supabaseFetch("DELETE", "groups?id=eq." + encodeURIComponent(group.id), {
+        "x-group-code": code
+      }, undefined, true);
+      if (deleteRes.status >= 400) {
+        return upstreamResponse(deleteRes.body, deleteRes.status);
+      }
+      if (parseRows(deleteRes.body).length === 0) {
+        return errorResponse("Group not found", 404);
+      }
+      return emptyResponse();
     }
     if (req.method === "GET" && rest.length === 1) {
       const group = await getGroupByCode(rest[0]);

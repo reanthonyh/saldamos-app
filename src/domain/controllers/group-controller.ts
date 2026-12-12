@@ -84,6 +84,15 @@ export class GroupController {
     return groups
   }
 
+  async deleteGroup(code: string): Promise<void> {
+    console.log('[GroupController] deleteGroup', { code })
+    await this.client.delete(
+      `${GROUPS_PATH}/${encodeURIComponent(code)}`,
+      groupCodeHeaders(code),
+    )
+    console.log('[GroupController] deleteGroup OK', { code })
+  }
+
   /**
    * Reads a group with its participants (ids + names) from `GET /groups/{code}`.
    * Participant ids are required to split an expense. A missing group surfaces as

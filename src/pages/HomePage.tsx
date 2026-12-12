@@ -15,6 +15,7 @@ const groupController = new GroupController(
 
 const CREATE_ERROR = 'No pudimos crear el grupo. Inténtalo de nuevo.'
 const JOIN_NOT_FOUND_ERROR = 'No existe un grupo con ese código.'
+const DELETE_GROUP_ERROR = 'No se pudo eliminar el grupo. Inténtalo de nuevo.'
 
 function groupRoute(code: string): string {
   return `/g/${encodeURIComponent(code)}`
@@ -26,8 +27,11 @@ export default function HomePage({ navigate }: HomePageProps) {
   const [joining, setJoining] = useState(false)
   const [createError, setCreateError] = useState<string>()
   const [joinError, setJoinError] = useState<string>()
+  const [deleteGroupError, setDeleteGroupError] = useState<string>()
+  const [deletingGroupCode, setDeletingGroupCode] = useState<string>()
   const creatingRef = useRef(false)
   const joiningRef = useRef(false)
+  const deletingGroupRef = useRef(false)
 
   const loadRecentGroups = useCallback(async () => {
     try {
@@ -130,6 +134,24 @@ export default function HomePage({ navigate }: HomePageProps) {
     [navigate],
   )
 
+  const handleDeleteRecentGroup = useCallback(async (code: string) => {
+    if (deletingGroupRef.current) return
+
+    deletingGroupRef.current = true
+    setDeletingGroupCode(code)
+    setDeleteGroupError(undefined)
+    try {
+      await groupController.deleteGroup(code)
+      setRecentGroups((groups) => groups.filter((group) => group.code !== code))
+    } catch (error) {
+      console.error('[HomePage] handleDeleteRecentGroup error', error)
+      setDeleteGroupError(DELETE_GROUP_ERROR)
+    } finally {
+      deletingGroupRef.current = false
+      setDeletingGroupCode(undefined)
+    }
+  }, [])
+
   return (
     <section className="flex flex-col items-center @container p-[clamp(var(--space-4),5vw,var(--space-6))]">
       <HomeScreen
@@ -138,9 +160,12 @@ export default function HomePage({ navigate }: HomePageProps) {
         joining={joining}
         createError={createError}
         joinError={joinError}
+        deleteGroupError={deleteGroupError}
+        deletingGroupCode={deletingGroupCode}
         onCreateGroup={handleCreateGroup}
         onJoinGroup={handleJoinGroup}
         onOpenRecentGroup={handleOpenRecentGroup}
+        onDeleteRecentGroup={(code) => void handleDeleteRecentGroup(code)}
         onClearCreateError={() => setCreateError(undefined)}
         onClearJoinError={() => setJoinError(undefined)}
       />
