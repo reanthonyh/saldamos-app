@@ -76,4 +76,4 @@ Este archivo documenta las actividades realizadas con asistencia de IA, las dele
 - **Resultado:**
   - `AGENTS.md` conserva las reglas y especificaciones principales sin depender de documentos separados.
 - **Pendientes:** Ninguno.
-- **Referencia:** `AGENTS.md`.
+- **Referencia:** `AGENTS.md`, `docs/project-flows.md`.
