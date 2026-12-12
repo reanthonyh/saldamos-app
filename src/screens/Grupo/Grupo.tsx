@@ -4,7 +4,9 @@ import GroupNotFound from '../../components/groups/GroupNotFound/GroupNotFound'
 import ExpenseList from '../../components/expenses/ExpenseList/ExpenseList'
 import AddExpenseDialog from '../../components/expenses/AddExpenseDialog/AddExpenseDialog'
 import BalanceSummary from '../../components/balances/BalanceSummary/BalanceSummary'
-import SettlementList from '../../components/settlements/SettlementList/SettlementList'
+import SettlementList, {
+  type SettlementSaveInput,
+} from '../../components/settlements/SettlementList/SettlementList'
 import type {
   AddExpenseInput,
   ExpenseItemData,
@@ -15,7 +17,15 @@ import type {
 import { GroupController } from '../../domain/controllers/group-controller'
 import { ExpenseController } from '../../domain/controllers/expense-controller'
 import { BalanceController } from '../../domain/controllers/balance-controller'
-import { SettlementController } from '../../domain/controllers/settlement-controller'
+import {
+  SettlementController,
+  SettlementStorageUnavailableError,
+  SettlementValidationError,
+} from '../../domain/controllers/settlement-controller'
+import {
+  ReceiptUploadError,
+  SupabaseReceiptStorageService,
+} from '../../domain/receipt-storage'
 import { SupabaseEdgeFunctionClient, SupabaseError } from '../../domain/controllers/supabase-client'
 import { supabaseConfig } from '../../domain/config/supabase'
 import './Grupo.css'
@@ -27,12 +37,12 @@ interface GrupoProps {
 
 type LoadState = 'loading' | 'error' | 'ready'
 
-// One client per domain layer, shared by the four controllers of the screen.
 const client = new SupabaseEdgeFunctionClient(supabaseConfig)
 const groupController = new GroupController(client)
 const expenseController = new ExpenseController(client)
 const balanceController = new BalanceController(client)
-const settlementController = new SettlementController(client)
+const receiptStorage = new SupabaseReceiptStorageService(supabaseConfig)
+const settlementController = new SettlementController(client, receiptStorage)
 
 export default function Grupo({ code, navigate }: GrupoProps) {
   const [group, setGroup] = useState<GroupDetails | null>(null)
@@ -127,8 +137,6 @@ export default function Grupo({ code, navigate }: GrupoProps) {
       setSaving(true)
       setSaveError(undefined)
       try {
-        // amountCents reaches the controller as an integer: the dialog already
-        // converted "12.50" into 1250 cents.
         await expenseController.addExpense(input, code)
         setDialogOpen(false)
         await Promise.all([loadExpenses(), loadBalances(), loadSettlements()])
@@ -150,6 +158,56 @@ export default function Grupo({ code, navigate }: GrupoProps) {
       await Promise.all([loadExpenses(), loadBalances(), loadSettlements()])
     },
     [code, loadExpenses, loadBalances, loadSettlements],
+  )
+
+  const handleSaveSettlement = useCallback(
+    async (transfer: SettlementTransfer, input: SettlementSaveInput) => {
+      if (!transfer.fromParticipantId || !transfer.toParticipantId) {
+        throw new Error(
+          'No se pudo identificar a los participantes de la liquidación.',
+        )
+      }
+
+      try {
+        if (transfer.settlementId) {
+          await settlementController.updateSettlement(
+            transfer.settlementId,
+            {
+              status: input.status,
+              file: input.file,
+              imageUrl: input.removeImage ? null : transfer.imageUrl ?? null,
+            },
+            code,
+          )
+        } else {
+          await settlementController.createSettlement(
+            {
+              fromParticipantId: transfer.fromParticipantId,
+              toParticipantId: transfer.toParticipantId,
+              amountCents: transfer.amountCents,
+              status: input.status,
+              file: input.file,
+              imageUrl: input.removeImage ? null : transfer.imageUrl ?? null,
+            },
+            code,
+          )
+        }
+        await loadSettlements()
+      } catch (error) {
+        console.error('[Grupo] handleSaveSettlement error', error)
+        if (
+          error instanceof ReceiptUploadError ||
+          error instanceof SettlementValidationError ||
+          error instanceof SettlementStorageUnavailableError
+        ) {
+          throw error
+        }
+        throw new Error(
+          'No se pudo guardar la liquidación. Revisa tu conexión e inténtalo de nuevo.',
+        )
+      }
+    },
+    [code, loadSettlements],
   )
 
   const handleCopyCode = useCallback((value: string) => {
@@ -231,6 +289,7 @@ export default function Grupo({ code, navigate }: GrupoProps) {
         {activeTab === 'settlement' && (
           <SettlementList
             onRetry={() => void loadSettlements()}
+            onSave={handleSaveSettlement}
             state={settlementsState}
             transfers={settlements}
           />

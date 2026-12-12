@@ -16,11 +16,6 @@ export interface RequestOptions {
   headers?: Record<string, string>
 }
 
-/**
- * Header contract shared by the Edge Functions that touch group data: every
- * expense write and every read scoped to a group must identify the group in
- * `x-group-code`. Centralised here so no screen has to remember it.
- */
 export function groupCodeHeaders(groupCode: string): RequestOptions {
   return { headers: { 'x-group-code': groupCode } }
 }
@@ -64,10 +59,6 @@ export class SupabaseEdgeFunctionClient {
       return undefined as T
     }
 
-    // A 2xx response can legitimately carry no payload (e.g. a 201 Created with an
-    // empty body and no content-length header). response.json() throws on empty
-    // input, so read the raw text once and short-circuit when there is nothing to
-    // parse instead of crashing after a successful request.
     const body = await response.text()
     if (!body) {
       return undefined as T
@@ -87,6 +78,14 @@ export class SupabaseEdgeFunctionClient {
   async post<T>(path: string, body: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>(path, {
       method: 'POST',
+      body: JSON.stringify(body),
+      headers: options?.headers,
+    })
+  }
+
+  async patch<T>(path: string, body: unknown, options?: RequestOptions): Promise<T> {
+    return this.request<T>(path, {
+      method: 'PATCH',
       body: JSON.stringify(body),
       headers: options?.headers,
     })

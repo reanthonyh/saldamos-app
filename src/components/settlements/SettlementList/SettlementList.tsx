@@ -1,19 +1,21 @@
 import type { SettlementTransfer } from '../../../domain/models'
+import SettlementItem, { type SettlementSaveInput } from '../SettlementItem/SettlementItem'
 
 export type { SettlementTransfer } from '../../../domain/models'
-
-import { formatSoles } from '../../../domain/utils/format-soles'
+export type { SettlementSaveInput } from '../SettlementItem/SettlementItem'
 
 interface SettlementListProps {
   transfers: SettlementTransfer[]
   state: 'loading' | 'error' | 'ready'
   onRetry: () => void
+  onSave?: (transfer: SettlementTransfer, input: SettlementSaveInput) => Promise<void>
 }
 
 function SettlementList({
   transfers,
   state,
   onRetry,
+  onSave,
 }: SettlementListProps) {
   return (
     <section className="container-type-inline-size p-[clamp(var(--space-4),4vw,var(--space-6))]" aria-labelledby="settlement-list-title">
@@ -43,12 +45,15 @@ function SettlementList({
       {state === 'ready' && transfers.length > 0 && (
         <ol className="mt-[var(--space-4)] flex list-none flex-col gap-[var(--space-3)] p-0">
           {transfers.map((transfer) => (
-            <li className="flex flex-wrap items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-[var(--space-4)] text-[var(--text-h)]" key={transfer.id}>
-              <span>
-                {transfer.debtorName} paga a {transfer.creditorName}
-              </span>
-              <strong className="whitespace-nowrap">{formatSoles(transfer.amountCents)}</strong>
-            </li>
+            <SettlementItem
+              key={transfer.id}
+              onSave={
+                onSave
+                  ? (input) => onSave(transfer, input)
+                  : undefined
+              }
+              transfer={transfer}
+            />
           ))}
         </ol>
       )}
