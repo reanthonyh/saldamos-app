@@ -43,7 +43,7 @@ Este archivo documenta las actividades realizadas con asistencia de IA, las dele
 - **Objetivo:** Especificar y aplicar Tailwind CSS como estrategia de estilos para los componentes, preservando la logica existente.
 - **Metodo:** `SDD`.
 - **Delegacion:** Copilot CLI con herramientas locales de lectura, edicion y validacion.
-- **Solicitado por:** Responsable del proyecto.
+- **Solicitado por: EDWARD ROSALES MORENO
 - **Estado:** Completado con bloqueo de build preexistente.
 - **Cambios:**
   - Se creo `docs/spec-driven-development/ui-components-tailwind.md` con alcance, requisitos y criterios de aceptacion de la interfaz.
@@ -64,7 +64,7 @@ Este archivo documenta las actividades realizadas con asistencia de IA, las dele
 - **Objetivo:** Conectar las rutas con las pantallas de producción y completar la base de la vista de grupo.
 - **Metodo:** `SDD`.
 - **Delegacion:** Copilot CLI con herramientas locales de lectura, edicion y validacion.
-- **Solicitado por:** Responsable del proyecto.
+- **Solicitado por:** EDWARD ROSALES MORENO
 - **Estado:** Fase 1 completada; build de produccion bloqueado por un archivo de tokens ausente en el worktree.
 - **Cambios:**
   - El responsable confirmo que reviso el codigo y autorizo avanzar con la fase.
@@ -86,7 +86,7 @@ Este archivo documenta las actividades realizadas con asistencia de IA, las dele
 - **Objetivo:** Centralizar en `AGENTS.md` la informacion de negocio, pantallas, alcance, comunicacion con Edge Functions y modelo de datos.
 - **Metodo:** `ODD`.
 - **Delegacion:** Copilot CLI con herramientas locales de lectura y edicion.
-- **Solicitado por:** Responsable del proyecto.
+- **Solicitado por:** EDWARD ROSALES MORENO
 - **Estado:** Completado.
 - **Cambios:**
   - Se incorporo el contenido de `bussines-logic.md`, `screens.md`, `overview.md`, `edge-functions-communication.md` y `dataModel.md` en `AGENTS.md`.
@@ -105,7 +105,7 @@ Este archivo documenta las actividades realizadas con asistencia de IA, las dele
 - **Objetivo:** Completar el recorrido de Inicio para crear grupos, entrar con un código y volver a grupos recientes.
 - **Metodo:** `SDD`.
 - **Delegacion:** Copilot CLI con herramientas locales de lectura y validacion.
-- **Solicitado por:** Responsable del proyecto.
+- **Solicitado por:** EDWARD ROSALES MORENO
 - **Estado:** Completado.
 - **Cambios:**
   - Se verificaron los formularios de `src/components/groups/HomeScreen/HomeScreen.tsx`, incluidos los mensajes de validacion y su asociacion accesible con los campos.
@@ -125,7 +125,7 @@ Este archivo documenta las actividades realizadas con asistencia de IA, las dele
 - **Objetivo:** Completar la lista de gastos, su eliminacion y el flujo de registro de gastos.
 - **Metodo:** `SDD`.
 - **Delegacion:** Copilot CLI con herramientas locales de lectura, edicion y validacion.
-- **Solicitado por:** Responsable del proyecto.
+- **Solicitado por:** EDWARD ROSALES MORENO
 - **Estado:** Completado.
 - **Cambios:**
   - Se ordeno la lista de gastos del mas reciente al mas antiguo y se alineo la informacion visible con `docs/screens.md`, retirando creador y fecha.
