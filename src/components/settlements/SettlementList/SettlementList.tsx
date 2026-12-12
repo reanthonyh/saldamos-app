@@ -8,12 +8,14 @@ interface SettlementListProps {
   transfers: SettlementTransfer[]
   state: 'loading' | 'error' | 'ready'
   onRetry: () => void
+  onRecordPayment?: (transfer: SettlementTransfer) => void
 }
 
 function SettlementList({
   transfers,
   state,
   onRetry,
+  onRecordPayment,
 }: SettlementListProps) {
   return (
     <section className="container-type-inline-size p-[clamp(var(--space-4),4vw,var(--space-6))]" aria-labelledby="settlement-list-title">
@@ -47,7 +49,36 @@ function SettlementList({
               <span>
                 {transfer.debtorName} paga a {transfer.creditorName}
               </span>
-              <strong className="whitespace-nowrap">{formatSoles(transfer.amountCents)}</strong>
+              <span className="flex flex-wrap items-center gap-[var(--space-2)]">
+                <span>{transfer.status === 'PAID' ? 'Pagado' : 'Debe'}</span>
+                {transfer.imageUrl && (
+                  <a
+                    aria-label={`Ver comprobante de pago de ${transfer.debtorName} a ${transfer.creditorName}`}
+                    className="inline-flex min-h-11 items-center"
+                    href={transfer.imageUrl}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="size-11 rounded-[var(--radius-sm)] border border-[var(--border)] object-cover"
+                      src={transfer.imageUrl}
+                    />
+                    <span className="ml-[var(--space-1)]">Ver comprobante</span>
+                  </a>
+                )}
+                <strong className="whitespace-nowrap">{formatSoles(transfer.amountCents)}</strong>
+                {onRecordPayment && (
+                  <button
+                    className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-[var(--space-4)] font-bold text-[var(--bg)] hover:shadow-[var(--shadow)]"
+                    onClick={() => onRecordPayment(transfer)}
+                    type="button"
+                  >
+                    {transfer.status === 'PAID' ? 'Actualizar pago' : 'Registrar pago'}
+                  </button>
+                )}
+              </span>
             </li>
           ))}
         </ol>
