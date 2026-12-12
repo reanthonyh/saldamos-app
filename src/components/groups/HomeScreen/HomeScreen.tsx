@@ -9,12 +9,9 @@ interface HomeScreenProps {
   joining: boolean
   createError?: string
   joinError?: string
-  deleteGroupError?: string
-  deletingGroupCode?: string
   onCreateGroup: (input: CreateGroupInput) => void
   onJoinGroup: (code: string) => void
   onOpenRecentGroup: (code: string) => void
-  onDeleteRecentGroup: (code: string) => void
   onClearCreateError?: () => void
   onClearJoinError?: () => void
 }
@@ -25,12 +22,9 @@ function HomeScreen({
   joining,
   createError,
   joinError,
-  deleteGroupError,
-  deletingGroupCode,
   onCreateGroup,
   onJoinGroup,
   onOpenRecentGroup,
-  onDeleteRecentGroup,
   onClearCreateError,
   onClearJoinError,
 }: HomeScreenProps) {
@@ -78,13 +72,6 @@ function HomeScreen({
     if (!groupCode.trim()) return
 
     onJoinGroup(groupCode.trim())
-  }
-
-  function handleDeleteRecentGroup(group: RecentGroup) {
-    const confirmed = window.confirm(
-      `¿Eliminar permanentemente el grupo "${group.name}"? Se borrarán sus participantes, gastos, divisiones y liquidaciones. Los comprobantes adjuntos permanecerán en Storage. Esta acción no se puede deshacer.`,
-    )
-    if (confirmed) onDeleteRecentGroup(group.code)
   }
 
   return (
@@ -192,11 +179,6 @@ function HomeScreen({
       {recentGroups.length > 0 && (
         <section className="mt-[var(--space-5)] min-w-0 flex-[1_1_20rem] rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-[clamp(var(--space-4),3cqi,var(--space-6))]" aria-labelledby="recent-groups-title">
           <h2 id="recent-groups-title">Grupos recientes</h2>
-          {deleteGroupError && (
-            <p className="m-0 text-[var(--danger)]" role="alert">
-              {deleteGroupError}
-            </p>
-          )}
           <ul className="mt-[var(--space-4)] max-h-80 overflow-y-auto overscroll-contain flex list-none flex-col gap-[var(--space-2)] p-0">
             {recentGroups.map((group) => (
               <li className="flex min-w-0 items-center gap-[var(--space-2)]" key={group.code}>
@@ -209,16 +191,6 @@ function HomeScreen({
                   <span className="min-w-0 max-w-[55%] break-all text-right font-[family-name:var(--mono)] text-[var(--text)]">
                     {group.code}
                   </span>
-                </button>
-                <button
-                  aria-label={`Eliminar grupo ${group.name}`}
-                  aria-busy={deletingGroupCode === group.code}
-                  className="min-h-11 shrink-0 rounded-[var(--radius-sm)] border border-[var(--danger)] bg-[var(--surface)] px-[var(--space-3)] font-semibold text-[var(--danger)] hover:shadow-[var(--shadow)] disabled:cursor-not-allowed disabled:opacity-60"
-                  disabled={deletingGroupCode !== undefined}
-                  onClick={() => handleDeleteRecentGroup(group)}
-                  type="button"
-                >
-                  {deletingGroupCode === group.code ? 'Eliminando…' : 'Eliminar'}
                 </button>
               </li>
             ))}
