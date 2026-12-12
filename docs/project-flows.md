@@ -61,8 +61,8 @@ flowchart TD
     D -->|is paid_by| E
 
     F[expense_shares] -->|participant_id| G[SUM shares per person]
-    G --> H[balance = paid − consumed]
-    H --> I[display: "Debe S/ X.XX", "Le deben S/ X.XX", "Está al día"]
+    G --> H[balance equals paid minus consumed]
+    H --> I[display Debe S/ X.XX Le deben S/ X.XX Esta al dia]
 ```
 
 **Problem it solves**: Without this computation, the UI would have to maintain a `balances` table that goes stale whenever an expense is added, edited, or deleted. By keeping it *derived*, the system guarantees the **financial invariant**: the sum of all group balances is always zero.
@@ -78,16 +78,16 @@ When the user opens the **Liquidar** tab, the system runs a greedy match between
 ```mermaid
 flowchart TD
     subgraph Setup
-        D[Compute net for each participant: paid − consumed]
-        DL[List debtors (net < 0)] -->|absolute value| DC[List creditors (net > 0)]
+        D[Compute net for each participant: paid minus consumed]
+        DL[List debtors with negative net] -->|absolute value| DC[List creditors with positive net]
     end
 
     subgraph Loop
-        L1[Sort debtors by amount DESC] --> L2[Sort creditors by amount DESC]
-        L3[Take top debtor D and top creditor C] --> L4[transfer = min(D.amount, C.amount)]
-        L5[Create transfer: C pays D (or D pays C, depending on sign)] --> L6[subtract transfer from both amounts]
-        L7[If debtor amount = 0 → remove debtor] --> L8[If creditor amount = 0 → remove creditor]
-        L9[If debtors + creditors > 0 → go to L1] -->|loop end| L10[STOP: ≤ n−1 transfers created]
+        L1[Sort debtors by amount descending] --> L2[Sort creditors by amount descending]
+        L3[Take top debtor and top creditor] --> L4[Transfer equals min of both amounts]
+        L5[Create transfer from debtor to creditor] --> L6[Subtract transfer from both amounts]
+        L7[If debtor amount is zero remove debtor] --> L8[If creditor amount is zero remove creditor]
+        L9[If debtors and creditors remain go to L1] -->|loop end| L10[STOP at most n minus 1 transfers created]
     end
 ```
 
@@ -108,12 +108,13 @@ When a user clicks **Registrar pago** on a transfer row:
 
 ```mermaid
 flowchart TD
-    A[User taps "Registrar pago"] --> B{Receipt picked?}
-    B -- No --> C[PATCH /settlements/{id} {status: PAID}]
-    B -- Yes --> D[Upload image to storage v1/object/settlement-receipts/{groupCode}/{uuid}-{filename}]
-    D -->|resolves to public URL| E[PATCH /settlements/{id} {status: PAID, imageUrl: '<url>'}]
-    C & E --> F[GET /settlements?groupCode= → overlays saved row on matching transfer]
-    F --> G[Row shows "Pagado" + thumbnail "Ver comprobante"]
+    A[User taps Registrar pago] --> B{Receipt picked?}
+    B -- No --> C[PATCH settlements id status PAID]
+    B -- Yes --> D[Upload image to storage bucket settlement receipts]
+    D -->|resolves to public URL| E[PATCH settlements id status PAID imageUrl]
+    C --> F[GET settlements overlays saved row on matching transfer]
+    E --> F[GET settlements overlays saved row on matching transfer]
+    F --> G[Row shows Pagado plus thumbnail Ver comprobante]
 ```
 
 **Problem it solves**: Users often need to prove "I actually paid that". Before this feature, the only record was the abstract settlement plan (no document). Now each `PAID` settlement can carry a public‑URL receipt (restaurant bill, transfer screenshot, etc.) that lives in the `settlement-receipts` bucket. The UI shows a "Ver comprobante" link that opens the image in a new tab.
